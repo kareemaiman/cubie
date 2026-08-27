@@ -4,6 +4,22 @@ An advanced, resource-efficient mobile application built with **Flutter & Dart**
 
 ---
 
+## 📲 Download Pre-Compiled APK (Ready to Install)
+
+Visitors can install Cubie directly without needing Flutter installed or compiling the code manually:
+
+| Architecture | Device Type | Direct Download Link |
+| :--- | :--- | :--- |
+| **ARM64-v8a** *(Recommended)* | Modern Android Phones (64-bit) | [📥 Download `cubie-solver-v1.0.0-arm64.apk`](releases/cubie-solver-v1.0.0-arm64.apk?raw=true) |
+| **ARMv7** | Older Android Devices (32-bit) | [📥 Download `cubie-solver-v1.0.0-armv7.apk`](releases/cubie-solver-v1.0.0-armv7.apk?raw=true) |
+
+> **How to install on Android:**
+> 1. Download the `arm64.apk` file on your Android phone.
+> 2. Open the file and select **Install** (allow installation from your browser/files if prompted).
+> 3. Launch **Cubie** and start scanning!
+
+---
+
 ## 🚀 Key Features
 
 ### 📷 Guided Camera Scanner & Dual-Vision Engine

@@ -1,0 +1,211 @@
+import 'package:flutter/material.dart';
+import '../../core/utils/logger.dart';
+import '../widgets/onboarding_slide_widget.dart';
+import 'onboarding_slide_data.dart';
+
+/// Full Interactive Onboarding Tutorial Screen.
+/// Guides new users through scanning, face orientation, manual sticker editing, and the 3D move player.
+class OnboardingTutorialScreen extends StatefulWidget {
+  /// Optional callback invoked when the user finishes or skips the tutorial.
+  final VoidCallback? onComplete;
+
+  const OnboardingTutorialScreen({
+    Key? key,
+    this.onComplete,
+  }) : super(key: key);
+
+  @override
+  State<OnboardingTutorialScreen> createState() => _OnboardingTutorialScreenState();
+}
+
+class _OnboardingTutorialScreenState extends State<OnboardingTutorialScreen> {
+  final PageController _pageController = PageController();
+  final List<OnboardingSlideData> _slides = OnboardingSlideRepository.getSlides();
+  int _currentPage = 0;
+
+  @override
+  void dispose() {
+    _pageController.dispose();
+    super.dispose();
+  }
+
+  void _finishTutorial() {
+    AppLogger.info('User completed or skipped onboarding tutorial', tag: 'OnboardingTutorialScreen');
+    if (widget.onComplete != null) {
+      widget.onComplete!();
+    } else if (Navigator.of(context).canPop()) {
+      Navigator.of(context).pop();
+    }
+  }
+
+  void _nextPage() {
+    if (_currentPage < _slides.length - 1) {
+      _pageController.animateToPage(
+        _currentPage + 1,
+        duration: const Duration(milliseconds: 350),
+        curve: Curves.easeInOutCubic,
+      );
+    } else {
+      _finishTutorial();
+    }
+  }
+
+  void _previousPage() {
+    if (_currentPage > 0) {
+      _pageController.animateToPage(
+        _currentPage - 1,
+        duration: const Duration(milliseconds: 350),
+        curve: Curves.easeInOutCubic,
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final isLastPage = _currentPage == _slides.length - 1;
+    final currentSlide = _slides[_currentPage];
+
+    return Scaffold(
+      backgroundColor: const Color(0xFF12121D),
+      appBar: AppBar(
+        backgroundColor: const Color(0xFF1E1E2C),
+        elevation: 0,
+        leading: _currentPage > 0
+            ? IconButton(
+                icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20, color: Colors.white70),
+                onPressed: _previousPage,
+                tooltip: "Previous Step",
+              )
+            : (Navigator.of(context).canPop()
+                ? IconButton(
+                    icon: const Icon(Icons.close_rounded, color: Colors.white70),
+                    onPressed: _finishTutorial,
+                    tooltip: "Close",
+                  )
+                : null),
+        title: Text(
+          "Guide ${_currentPage + 1} of ${_slides.length}",
+          style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: Colors.white70),
+        ),
+        actions: [
+          TextButton(
+            onPressed: _finishTutorial,
+            child: const Text(
+              "SKIP",
+              style: TextStyle(
+                color: Colors.amber,
+                fontWeight: FontWeight.bold,
+                letterSpacing: 0.8,
+              ),
+            ),
+          ),
+          const SizedBox(width: 8),
+        ],
+      ),
+      body: SafeArea(
+        child: Column(
+          children: [
+            Expanded(
+              child: PageView.builder(
+                controller: _pageController,
+                itemCount: _slides.length,
+                onPageChanged: (index) => setState(() => _currentPage = index),
+                itemBuilder: (context, index) {
+                  return OnboardingSlideWidget(
+                    slide: _slides[index],
+                    index: index,
+                    totalSlides: _slides.length,
+                  );
+                },
+              ),
+            ),
+            _buildBottomNavigationPanel(isLastPage, currentSlide),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// Bottom sticky navigation panel containing animated dot indicators and Action Buttons
+  Widget _buildBottomNavigationPanel(bool isLastPage, OnboardingSlideData currentSlide) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+      decoration: const BoxDecoration(
+        color: Color(0xFF1E1E2C),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: List.generate(_slides.length, (index) => _buildPageDot(index)),
+          ),
+          const SizedBox(height: 16),
+          Row(
+            children: [
+              if (_currentPage > 0) ...[
+                OutlinedButton(
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: Colors.white70,
+                    side: const BorderSide(color: Colors.white24),
+                    padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  ),
+                  onPressed: _previousPage,
+                  child: const Text("Back"),
+                ),
+                const SizedBox(width: 12),
+              ],
+              Expanded(
+                child: ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: isLastPage ? Colors.amber : currentSlide.accentColor,
+                    foregroundColor: Colors.black,
+                    padding: const EdgeInsets.symmetric(vertical: 14),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    elevation: 4,
+                  ),
+                  onPressed: _nextPage,
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(
+                        isLastPage ? "START SOLVING" : "NEXT STEP",
+                        style: const TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: 0.5,
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Icon(
+                        isLastPage ? Icons.arrow_forward_rounded : Icons.chevron_right_rounded,
+                        size: 20,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// Animated dot indicator showing current slide position
+  Widget _buildPageDot(int index) {
+    final isActive = _currentPage == index;
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 250),
+      margin: const EdgeInsets.symmetric(horizontal: 4),
+      height: 7,
+      width: isActive ? 24 : 7,
+      decoration: BoxDecoration(
+        color: isActive ? Colors.amber : Colors.white24,
+        borderRadius: BorderRadius.circular(4),
+      ),
+    );
+  }
+}

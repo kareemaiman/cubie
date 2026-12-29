@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../core/utils/logger.dart';
 import '../widgets/onboarding_slide_widget.dart';
 import 'onboarding_slide_data.dart';
+import '../../core/theme/app_theme.dart';
 
 /// Full Interactive Onboarding Tutorial Screen.
 /// Guides new users through scanning, face orientation, manual sticker editing, and the 3D move player.
@@ -66,9 +67,8 @@ class _OnboardingTutorialScreenState extends State<OnboardingTutorialScreen> {
     final currentSlide = _slides[_currentPage];
 
     return Scaffold(
-      backgroundColor: const Color(0xFF12121D),
+      backgroundColor: AppTheme.background,
       appBar: AppBar(
-        backgroundColor: const Color(0xFF1E1E2C),
         elevation: 0,
         leading: _currentPage > 0
             ? IconButton(
@@ -93,7 +93,7 @@ class _OnboardingTutorialScreenState extends State<OnboardingTutorialScreen> {
             child: const Text(
               "SKIP",
               style: TextStyle(
-                color: Colors.amber,
+                color: AppTheme.accent,
                 fontWeight: FontWeight.bold,
                 letterSpacing: 0.8,
               ),
@@ -131,7 +131,7 @@ class _OnboardingTutorialScreenState extends State<OnboardingTutorialScreen> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
       decoration: const BoxDecoration(
-        color: Color(0xFF1E1E2C),
+        color: AppTheme.surface,
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
       child: Column(
@@ -160,7 +160,7 @@ class _OnboardingTutorialScreenState extends State<OnboardingTutorialScreen> {
               Expanded(
                 child: ElevatedButton(
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: isLastPage ? Colors.amber : currentSlide.accentColor,
+                    backgroundColor: isLastPage ? AppTheme.accent : currentSlide.accentColor,
                     foregroundColor: Colors.black,
                     padding: const EdgeInsets.symmetric(vertical: 14),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -203,7 +203,7 @@ class _OnboardingTutorialScreenState extends State<OnboardingTutorialScreen> {
       height: 7,
       width: isActive ? 24 : 7,
       decoration: BoxDecoration(
-        color: isActive ? Colors.amber : Colors.white24,
+        color: isActive ? AppTheme.accent : Colors.white24,
         borderRadius: BorderRadius.circular(4),
       ),
     );

@@ -8,6 +8,7 @@ import 'algorithm_library_screen.dart';
 import 'center_setup_screen.dart';
 import 'onboarding_tutorial_screen.dart';
 import 'solution_viewer_screen.dart';
+import '../../core/theme/app_theme.dart';
 
 /// Full 6-Face Manual Matrix Entry & Color Editor Screen
 class ManualInputScreen extends StatelessWidget {
@@ -55,7 +56,6 @@ class ManualInputScreen extends StatelessWidget {
             ),
           ],
         ),
-        backgroundColor: const Color(0xFF1E1E2C),
         actions: [
           IconButton(
             icon: const Icon(Icons.bookmark_rounded, color: Colors.cyanAccent),
@@ -63,7 +63,7 @@ class ManualInputScreen extends StatelessWidget {
             onPressed: () => SavedScramblesModal.show(context),
           ),
           IconButton(
-            icon: const Icon(Icons.tune_rounded, color: Colors.amberAccent),
+            icon: const Icon(Icons.tune_rounded, color: AppTheme.accent),
             tooltip: "Configure Cube Centers",
             onPressed: () {
               Navigator.of(context).push(
@@ -73,7 +73,7 @@ class ManualInputScreen extends StatelessWidget {
           ),
         ],
       ),
-      backgroundColor: const Color(0xFF12121D),
+      backgroundColor: AppTheme.background,
       body: SafeArea(
         child: Column(
           children: [
@@ -113,7 +113,7 @@ class ManualInputScreen extends StatelessWidget {
                     child: Container(
                       padding: const EdgeInsets.all(8),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF1E1E2C),
+                        color: AppTheme.surface,
                         borderRadius: BorderRadius.circular(12),
                         border: Border.all(color: Color(faceColor.hexValue), width: 2),
                       ),
@@ -189,8 +189,8 @@ class ManualInputScreen extends StatelessWidget {
                 width: double.infinity,
                 child: ElevatedButton(
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.amber,
-                    foregroundColor: Colors.black,
+                    backgroundColor: AppTheme.accent,
+                    foregroundColor: const Color(0xFF12102A),
                     padding: const EdgeInsets.symmetric(vertical: 16),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                   ),

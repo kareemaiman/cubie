@@ -25,8 +25,8 @@ void main() {
       await tester.pumpWidget(
         ChangeNotifierProvider<ScannerProvider>.value(
           value: provider,
-          child: const MaterialApp(
-            home: ColorCalibrationScreen(),
+          child: MaterialApp(
+            home: ColorCalibrationScreen(readSticker: () => [120, 110, 100]),
           ),
         ),
       );
@@ -78,7 +78,7 @@ void main() {
       // Verify ScannerProvider received calibrated baselines
       expect(provider.customBaselines, isNotNull);
       expect(provider.customBaselines!.length, equals(6));
-      expect(provider.customBaselines![CubeColor.white], isNotNull);
+      expect(provider.customBaselines![CubeColor.white], [120, 110, 100]);
     });
   });
 }

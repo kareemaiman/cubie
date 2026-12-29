@@ -32,4 +32,4 @@ This document defines the strict development standards, architectural boundaries
 
 ## 5. Mobile Performance & Resource Constraints
 - **Frame Rate Optimization:** Camera stream frame processing must run asynchronously or drop unneeded intermediate frames to maintain a smooth 60 FPS UI overlay on mid-range Android/iOS devices.
-- **Memory Footprint:** Heavy objects (OpenCV matrices, TFLite interpreters) must be initialized once and properly disposed of when screens unmount.
+- **Memory Footprint:** Heavy objects (camera controllers, database handles) must be initialized once and properly disposed of when screens unmount.

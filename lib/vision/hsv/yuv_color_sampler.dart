@@ -1,17 +1,15 @@
+import 'dart:ui';
 import 'package:camera/camera.dart';
-import '../../core/config/app_config.dart';
-import '../../domain/models/cube_color.dart';
-import '../consensus/dual_vision_consensus_engine.dart';
-import 'hsv_color_segmenter.dart';
 
-/// Converts YUV_420_888 camera image planes into 3x3 facelet [CubeColor] classifications.
+/// Reads the RGB color of each cell of a 3x3 grid from a YUV_420_888 frame.
 /// Includes 90-degree portrait orientation coordinate transform.
 class YUVColorSampler {
-  /// Extract 9 sticker colors from live [CameraImage]
-  static List<CubeColor> sample3x3Grid(
-    CameraImage image, {
-    Map<CubeColor, List<int>>? customBaselines,
-  }) {
+  /// Pixels sampled from the center to each side of a patch
+  static const int _steps = 4;
+
+  /// Nine RGB readings, row by row, for [grid] given as fractions of the
+  /// portrait preview. Each is a median, which ignores glare spots and edges.
+  static List<List<int>> sampleGrid(CameraImage image, Rect grid) {
     final imgWidth = image.width;
     final imgHeight = image.height;
 
@@ -25,85 +23,58 @@ class YUVColorSampler {
     final vRowStride = image.planes[2].bytesPerRow;
     final vPixelStride = image.planes[2].bytesPerPixel ?? 2;
 
-    final result = <CubeColor>[];
+    // The patch covers the middle third or so of a cell
+    final radius = grid.width / 3.0 * imgHeight * 0.18;
 
-    // Screen grid parameterization from central AppConfig
-    final gridStartNormX = AppConfig.getDouble('grid_norm_start');
-    final gridStartNormY = AppConfig.getDouble('grid_norm_start');
-    final gridNormSize = AppConfig.getDouble('grid_norm_size');
-    final cellNormSize = gridNormSize / 3.0;
-    final contrastMult = AppConfig.getDouble('contrast_multiplier');
+    final result = <List<int>>[];
 
     for (int row = 0; row < 3; row++) {
       for (int col = 0; col < 3; col++) {
-        // Normalized (0.0 to 1.0) center of current 3x3 grid cell on screen
-        final screenNormX = gridStartNormX + (col + 0.5) * cellNormSize;
-        final screenNormY = gridStartNormY + (row + 0.5) * cellNormSize;
+        final screenNormX = grid.left + (col + 0.5) * grid.width / 3.0;
+        final screenNormY = grid.top + (row + 0.5) * grid.height / 3.0;
 
         // Correct 90-degree back camera rotation mapping for Android portrait mode
-        final imgX = (screenNormY * imgWidth).toInt().clamp(0, imgWidth - 1);
-        final imgY = ((1.0 - screenNormX) * imgHeight).toInt().clamp(0, imgHeight - 1);
+        final imgX = screenNormY * imgWidth;
+        final imgY = (1.0 - screenNormX) * imgHeight;
 
-        int sumR = 0, sumG = 0, sumB = 0, count = 0;
+        final reds = <int>[], greens = <int>[], blues = <int>[];
 
-        // Sample 5x5 pixel block around transformed center coordinate
-        for (int dy = -2; dy <= 2; dy++) {
-          for (int dx = -2; dx <= 2; dx++) {
-            final px = (imgX + dx).clamp(0, imgWidth - 1);
-            final py = (imgY + dy).clamp(0, imgHeight - 1);
+        for (int dy = -_steps; dy <= _steps; dy++) {
+          for (int dx = -_steps; dx <= _steps; dx++) {
+            final px = (imgX + dx * radius / _steps).toInt().clamp(0, imgWidth - 1);
+            final py = (imgY + dy * radius / _steps).toInt().clamp(0, imgHeight - 1);
 
             final yIndex = py * yRowStride + px;
             final uIndex = (py ~/ 2) * uRowStride + (px ~/ 2) * uPixelStride;
             final vIndex = (py ~/ 2) * vRowStride + (px ~/ 2) * vPixelStride;
 
-            if (yIndex < yPlane.length && uIndex < uPlane.length && vIndex < vPlane.length) {
-              final yVal = yPlane[yIndex] & 0xFF;
-              int uVal = uPlane[uIndex] & 0xFF;
-              int vVal = vPlane[vIndex] & 0xFF;
-
-              // Fix for Android hardware semi-planar plane memory overlap (NV21 / NV12)
-              if (uVal == vVal && uPixelStride > 1) {
-                if (uIndex + 1 < uPlane.length) {
-                  vVal = uPlane[uIndex + 1] & 0xFF;
-                }
-              }
-
-              // Standard YUV420 to RGB Conversion
-              double rF = (yVal + 1.402 * (vVal - 128));
-              double gF = (yVal - 0.344136 * (uVal - 128) - 0.714136 * (vVal - 128));
-              double bF = (yVal + 1.772 * (uVal - 128));
-
-              // Apply contrast enhancement (S-curve stretching) centered at 128
-              rF = 128.0 + contrastMult * (rF - 128.0);
-              gF = 128.0 + contrastMult * (gF - 128.0);
-              bF = 128.0 + contrastMult * (bF - 128.0);
-
-              final r = rF.clamp(0.0, 255.0).toInt();
-              final g = gF.clamp(0.0, 255.0).toInt();
-              final b = bF.clamp(0.0, 255.0).toInt();
-
-              sumR += r;
-              sumG += g;
-              sumB += b;
-              count++;
+            if (yIndex >= yPlane.length || uIndex >= uPlane.length || vIndex >= vPlane.length) {
+              continue;
             }
+
+            final yVal = yPlane[yIndex];
+            final uVal = uPlane[uIndex];
+            int vVal = vPlane[vIndex];
+
+            // Fix for Android hardware semi-planar plane memory overlap (NV21 / NV12)
+            if (uVal == vVal && uPixelStride > 1 && uIndex + 1 < uPlane.length) {
+              vVal = uPlane[uIndex + 1];
+            }
+
+            // Standard YUV420 to RGB Conversion
+            reds.add((yVal + 1.402 * (vVal - 128)).round().clamp(0, 255));
+            greens.add((yVal - 0.344136 * (uVal - 128) - 0.714136 * (vVal - 128)).round().clamp(0, 255));
+            blues.add((yVal + 1.772 * (uVal - 128)).round().clamp(0, 255));
           }
         }
 
-        final avgR = count > 0 ? (sumR ~/ count) : 255;
-        final avgG = count > 0 ? (sumG ~/ count) : 255;
-        final avgB = count > 0 ? (sumB ~/ count) : 255;
-
-        final color = DualVisionConsensusEngine.classifyRGB(
-          avgR,
-          avgG,
-          avgB,
-          customBaselines: customBaselines,
-        );
-        result.add(color);
+        result.add([_median(reds), _median(greens), _median(blues)]);
       }
     }
 
     return result;
   }
+
+  static int _median(List<int> values) =>
+      values.isEmpty ? 0 : (values..sort())[values.length ~/ 2];
 }

@@ -9,11 +9,15 @@ class ScannerBottomControls extends StatelessWidget {
   final CubeColor targetColor;
   final List<CubeColor>? liveSampledColors;
 
+  /// Camera RGB readings behind [liveSampledColors]
+  final List<List<int>>? liveSamples;
+
   const ScannerBottomControls({
     Key? key,
     required this.scanner,
     required this.targetColor,
     this.liveSampledColors,
+    this.liveSamples,
   }) : super(key: key);
 
   @override
@@ -23,15 +27,13 @@ class ScannerBottomControls extends StatelessWidget {
       child: Row(
         children: [
           Expanded(
+            flex: 5,
             child: OutlinedButton.icon(
               style: OutlinedButton.styleFrom(
-                foregroundColor: Colors.white70,
-                side: const BorderSide(color: Colors.white24),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                padding: const EdgeInsets.symmetric(vertical: 12),
+                padding: const EdgeInsets.symmetric(vertical: 16),
               ),
               icon: const Icon(Icons.grid_view_rounded, size: 18),
-              label: const Text("MANUAL INPUT"),
+              label: const Text("MANUAL INPUT", maxLines: 1, overflow: TextOverflow.ellipsis),
               onPressed: () {
                 Navigator.of(context).push(
                   MaterialPageRoute(builder: (_) => const ManualInputScreen()),
@@ -41,15 +43,14 @@ class ScannerBottomControls extends StatelessWidget {
           ),
           const SizedBox(width: 12),
           Expanded(
-            flex: 2,
+            flex: 6,
             child: ElevatedButton.icon(
               style: ElevatedButton.styleFrom(
                 backgroundColor: Color(targetColor.hexValue),
                 foregroundColor: targetColor == CubeColor.yellow || targetColor == CubeColor.white
                     ? Colors.black
                     : Colors.white,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                padding: const EdgeInsets.symmetric(vertical: 12),
+                padding: const EdgeInsets.symmetric(vertical: 16),
               ),
               icon: const Icon(Icons.camera_alt, size: 20),
               label: Text(
@@ -63,7 +64,7 @@ class ScannerBottomControls extends StatelessWidget {
                   scanner.advanceStep();
                 } else {
                   final colorsToSave = liveSampledColors ?? List.filled(9, targetColor);
-                  scanner.saveFace(colorsToSave);
+                  scanner.saveFace(colorsToSave, samples: liveSamples);
                 }
               },
             ),

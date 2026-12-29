@@ -1,6 +1,6 @@
 # 🧊 Cubie Solver Pro (3x3 Rubik's Cube Visual Solver)
 
-An advanced, resource-efficient mobile application built with **Flutter & Dart** that scans physical 3x3 Rubik's cubes via the device camera, validates physical cube parity, calculates optimal solutions using **Kociemba's Two-Phase Algorithm ($\le 20$ moves)**, and provides interactive **2D/3D step-by-step visual move guidance** with smooth slice animations.
+An advanced, resource-efficient mobile application built with **Flutter & Dart** that scans physical 3x3 Rubik's cubes via the device camera, validates physical cube parity, finds a short solution with **Kociemba's Two-Phase Algorithm**, teaches the layer-by-layer method on your own cube, and provides interactive **2D/3D step-by-step visual move guidance** with smooth slice animations.
 
 ---
 
@@ -10,8 +10,10 @@ Visitors can install Cubie directly without needing Flutter installed or compili
 
 | Architecture | Device Type | Direct Download Link |
 | :--- | :--- | :--- |
-| **ARM64-v8a** *(Recommended)* | Modern Android Phones (64-bit) | [📥 Download `cubie-solver-v1.0.0-arm64.apk`](releases/cubie-solver-v1.0.0-arm64.apk?raw=true) |
-| **ARMv7** | Older Android Devices (32-bit) | [📥 Download `cubie-solver-v1.0.0-armv7.apk`](releases/cubie-solver-v1.0.0-armv7.apk?raw=true) |
+| **ARM64-v8a** *(Recommended)* | Modern Android Phones (64-bit) | [📥 Download `cubie-solver-v1.1.0-arm64.apk`](releases/cubie-solver-v1.1.0-arm64.apk?raw=true) |
+| **ARMv7** | Older Android Devices (32-bit) | [📥 Download `cubie-solver-v1.1.0-armv7.apk`](releases/cubie-solver-v1.1.0-armv7.apk?raw=true) |
+
+> **Upgrading from 1.0.0:** 1.1.0 is signed with a different key, so uninstall the old app first. This erases its saved scrambles and calibration.
 
 > **How to install on Android:**
 > 1. Download the `arm64.apk` file on your Android phone.
@@ -20,31 +22,45 @@ Visitors can install Cubie directly without needing Flutter installed or compili
 
 ---
 
+## ✨ New in 1.1.0
+
+- **Scanning in poor light:** readings no longer depend on brightness, are smoothed over several frames, and are re-checked against the six centers. Calibration now reads the camera.
+- **Learn to Solve:** your cube solved layer by layer in seven explained stages.
+- **Fixed 3D animation:** top and bottom turns no longer shift colors, and the cube is no longer mirrored.
+- **New tutorial, icon and look:** animated guide shown on first launch, and one theme across the app.
+- The flashlight is now off unless you switch it on, and custom color schemes are saved and drawn correctly.
+
+---
+
 ## 🚀 Key Features
 
 ### 📷 Guided Camera Scanner & Dual-Vision Engine
 - **Live Hardware Camera Viewfinder**: Real-time YUV_420_888 frame sampling with portrait aspect ratio preservation.
-- **Adaptive Flashlight Default**: Camera torch is activated automatically for uniform lighting across stickers, with an instant manual toggle.
-- **6-Color Baseline Calibration Wizard**: Guided 6-step calibration tool that samples your physical cube's specific plastic and saves custom RGB/HSV baseline centroids to SQLite for lighting-independent 1-time setup.
+- **Poor-Light Handling**: Brightness-independent classification, seven-frame smoothing and a final correction from the six centers. The flashlight is off until you turn it on.
+- **6-Color Baseline Calibration Wizard**: Guided 6-step calibration tool that samples your physical cube's specific plastic and saves custom RGB/HSV baseline centroids to SQLite for one-time setup.
 - **Manual Color Picker & Grid Override**: Tap any sticker on screen to manually adjust colors before solving.
 
-### 🧠 Optimal Kociemba Solving Engine & Physical Validation
-- **Two-Phase Kociemba Algorithm**: Generates optimal solution sequences of 20 moves or fewer.
+### 🧠 Kociemba Solving Engine & Physical Validation
+- **Two-Phase Kociemba Algorithm**: Generates short solution sequences (at most 30 moves).
 - **26-Piece Physical Cube Validation**: Verifies color counts (9 stickers per color), edge/corner parity, and checks against impossible physical permutations before calculating paths.
 - **Bidirectional A* Fallback**: High-performance heuristic search fallback for non-standard scrambles.
 
 ### 🎮 Interactive 2D & 3D Solution Player
 - **Interactive 3D Digital Twin**: Touch-rotatable 3D perspective cube rendered natively using Flutter's `CustomPainter` with 3D projection matrix math.
 - **Step 0 Initial Scramble Inspection**: Inspect the unmanipulated scramble before executing move 1.
-- **Animated Slice Rotations**: Smooth animated turns with configurable animation speeds (Fast 180ms, Normal 320ms, Slow 600ms).
+- **Animated Slice Rotations**: Smooth animated turns with adjustable playback speed.
 - **Dual 2D/3D Mode**: Switch instantly between an unfolded 2D Net view and the 3D interactive model.
 
 ### 🎨 Custom 6-Center Scheme Setup
 - Support for non-standard physical cubes (e.g. Japanese color scheme or customized sticker layouts).
 - Automatically computes all 4 adjacent sides for every face once the 6 centers are defined.
 
+### 🎓 Learn to Solve
+- Seven beginner stages from your scanned cube to solved, each with its goal and a plain description of every turn.
+- Needs many more moves than the quick solution, often over 100, because it solves the way a person learns.
+
 ### 📚 3-Tier Algorithm Hub & CFOP Explorer
-- **Categorized Algorithm Library**: Explore Beginner (Layer-by-Layer), Intermediate (Intuitive F2L, 2-Look OLL/PLL), and Advanced (Full CFOP) move algorithms.
+- **Categorized Algorithm Library**: Explore Beginner (Layer-by-Layer), Intermediate (Intuitive F2L, 2-Look OLL/PLL), and Advanced (Full CFOP) move algorithms, each with step-by-step instructions.
 - **Interactive 3D Visualizer**: Run any algorithm against a solved cube or simulate it live against your active scanned scramble.
 
 ### 💾 SQLite Persistent Storage & Presets
@@ -53,7 +69,7 @@ Visitors can install Cubie directly without needing Flutter installed or compili
 
 ### 🧭 Modern Navigation Drawer & Settings Screen
 - Clean, uncluttered UI with categorized tools in a sleek Navigation Drawer.
-- Dedicated Settings Screen for profile selection, flashlight defaults, animation speed, and database management.
+- Dedicated Settings Screen for profile selection and database management.
 
 ---
 
@@ -65,13 +81,17 @@ Cubie is designed following strict modular separation of concerns and maintainab
 lib/
 ├── core/
 │   ├── config/          # Centralized AppConfig parameterization
+│   ├── theme/           # Shared palette and widget styling
 │   └── utils/           # Centralized AppLogger & color math helpers
 ├── domain/
 │   ├── models/          # CubeState, CubieModel, CubeColor, Facelet, Move
 │   └── validation/      # CubeValidator, ParityChecker & physical rules
 ├── solver/
-│   └── kociemba_solver.dart # Kociemba Two-Phase & Bidirectional A* solver
+│   ├── kociemba_solver.dart # Kociemba Two-Phase & Bidirectional A* solver
+│   └── beginner_solver.dart # Layer-by-layer stages for Learn to Solve
 ├── vision/
+│   ├── color/           # Sticker classifier & six-center correction
+│   ├── grid/            # Scan grid geometry & frame smoothing
 │   ├── hsv/             # HSV Color Segmenter & YUV Live Sampler
 │   └── consensus/       # Dual-vision consensus classifier & custom baselines
 ├── data/
@@ -87,7 +107,7 @@ lib/
 ## 🛠️ Getting Started
 
 ### Prerequisites
-- [Flutter SDK](https://docs.flutter.dev/get-started/install) (v3.19+ recommended)
+- [Flutter SDK](https://docs.flutter.dev/get-started/install) (3.50 or newer)
 - Android Studio / VS Code with Flutter extension
 - An Android device or emulator with camera support
 
@@ -109,6 +129,12 @@ lib/
    flutter run
    ```
 
+4. **Build release APKs:**
+   ```bash
+   flutter build apk --release --split-per-abi
+   ```
+   Release builds are currently signed with the local debug key.
+
 ---
 
 ## 🧪 Automated Testing Suite
@@ -119,14 +145,15 @@ The codebase features comprehensive unit, widget, and integration test suites:
 flutter test
 ```
 
-- **106 / 106 tests passed (100% success rate)** across all 24 test suites covering solver logic, vision algorithms, 3D math, SQLite persistence, and UI workflows.
+- **126 tests** covering solver logic, vision algorithms, 3D math, SQLite persistence and UI workflows.
+- On Linux the SQLite tests need the `libsqlite3.so` development library.
 
 ---
 
 ## 🗺️ Roadmap
 
-- [ ] Onboarding tutorial redesign with interactive animations.
-- [ ] End-to-end CFOP step-by-step solving sequence.
+- [x] Onboarding tutorial redesign with animations.
+- [x] End-to-end step-by-step solving sequence (beginner method).
 - [ ] Speedcubing timer with WCA inspection, personal bests, and Ao5/Ao12 averages.
 - [ ] Light / Dark dynamic theme switcher.
 - [ ] Multi-language (i18n) localization (English / Arabic).

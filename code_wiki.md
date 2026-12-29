@@ -68,27 +68,28 @@ graph TD
 - [x] 3-Tier Algorithm Library & Interactive 3D Visualizer Hub (`AlgorithmLibraryScreen` & `AlgorithmVisualizerScreen`).
 - [x] Active Scrambled Cube Algorithm Simulation Mode (`AlgorithmVisualizerScreen`).
 - [x] SQLite Persistent Database for Custom Scrambles, Benchmark Presets, and Calibrated Color Profiles (`DatabaseHelper` & `SavedScramblesModal`).
-- [x] Camera Flashlight Enabled by Default with Manual Toggle (`CameraScannerScreen` & `ColorCalibrationScreen`).
+- [x] Camera Flashlight Off by Default with Manual Toggle (`CameraScannerScreen` & `ColorCalibrationScreen`).
 - [x] 6-Color Baseline Calibration Wizard with Single-Scan SQLite Storage (`ColorCalibrationScreen`).
 - [x] Safe Camera Hardware Lifecycle & Seamless Stream Resume (`_navigateWithCameraPause` in `CameraScannerScreen`).
 - [x] Navigation Drawer (`AppDrawer`) for clean tool hierarchy, categorized navigation, and zero AppBar overflow.
 - [x] Dedicated Settings & Preferences Screen (`SettingsScreen`) with active profile switching and SQLite data management.
-- [x] 100% clean test suite execution (106 passing unit, widget, and integration tests across 24 test suites).
+- [x] 100% clean test suite execution (126 passing unit, widget, and integration tests).
+
+- [x] [TASK-10] Center square locked to the target face; brightness-independent color reading, multi-frame smoothing, center-referenced correction after the sixth face, and calibration that samples the camera.
+- [x] [TASK-01] Animated onboarding guide matching the app, shown on first launch (`FirstRunGate`).
+- [x] [TASK-02] U and D turn animations corrected; 3D cube no longer mirrored.
+- [x] [TASK-03] Written algorithm walk-throughs and `LearnSolveScreen`, driven by the layer-by-layer `BeginnerSolver`.
+- [x] [TASK-04] 3D and 2D views use the user's center colors.
+- [x] [TASK-09] New logo (`scripts/generate_logo.py`), launcher icons and shared `AppTheme`.
 
 ### In-Progress Requirements
 - *(Ready for next iteration)*
 
 ### Backlog & Upcoming Tasks List
-1. **[TASK-01] Onboarding Tutorial Overhaul**: Update onboarding slides, animations, and instructions for clarity and new app capabilities.
-2. **[TASK-02] Algorithm Visualizer Color Shift Fix**: Investigate and fix color shift discrepancies (visual rendering vs logic transition) during algorithm execution.
-3. **[TASK-03] Enhanced Algorithm Instructions & CFOP End-to-End Sequence**: Add detailed written guidance per algorithm and display the full sequential chain of algorithms required to solve the cube from start to finish.
-4. **[TASK-04] Custom / Non-Standard Cube 3D Representation**: Update the 3D algorithm visualizer representation to match the user's active custom physical cube center scheme rather than reverting to a preset standard.
-5. **[TASK-05] Speedcubing Timer & Analytics**: Implement a dedicated speedcubing timer with inspection countdown, session history, PB (Personal Best), and Ao5/Ao12 averages.
-6. **[TASK-06] Light Mode Theme Support**: Add a polished, dynamic light mode theme alongside the dark mode aesthetic.
-7. **[TASK-07] Multi-Language (i18n) Localization**: Implement internationalization and multi-language support.
-8. **[TASK-08] Data-Driven Architecture Migration**: Decouple configurations, algorithms, tutorials, and schemas into structured data models/JSON definitions.
-9. **[TASK-09] App Icon & Visual Assets Polish**: Modernize and enhance the launcher app icon and branding assets.
-10. **[TASK-10] Camera Scanner & Baseline Optimization Tweaks**: Lock the center square (index 4) directly to the target face color during camera scanning and ignore rescanning/sampling the center square to prevent center color misclassification.
+1. **[TASK-05] Speedcubing Timer & Analytics**: Implement a dedicated speedcubing timer with inspection countdown, session history, PB (Personal Best), and Ao5/Ao12 averages.
+2. **[TASK-06] Light Mode Theme Support**: Add a polished, dynamic light mode theme alongside the dark mode aesthetic.
+3. **[TASK-07] Multi-Language (i18n) Localization**: Implement internationalization and multi-language support.
+4. **[TASK-08] Data-Driven Architecture Migration**: Decouple configurations, algorithms, tutorials, and schemas into structured data models/JSON definitions.
 
 ---
 
@@ -105,7 +106,7 @@ graph TD
     E -- Valid --> F[Kociemba 2-Phase Solver Engine]
     E -- Invalid --> G[Alert User / Request Edit]
     F --> H[Dry-Run Move Verification Test on Digital Twin]
-    H -- Verification Passes --> I[Construct Solved Digital Twin]
+    H -- Verification Passes --> I[Open 3D / 2D Solution Player]
     H -- Verification Fails --> J[Flag Error to User]
     I --> K[Reverse Translate Solution to Custom Colors]
     K --> L[Render Solution in Interactive 3D Player]

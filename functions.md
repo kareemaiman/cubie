@@ -5,7 +5,9 @@
 
 ## Table of Contents
 - [lib/core/config/app_config.dart](#libcoreconfigapp_configdart)
+- [lib/core/theme/app_theme.dart](#libcorethemeapp_themedart)
 - [lib/core/utils/logger.dart](#libcoreutilsloggerdart)
+- [lib/data/database/app_flags.dart](#libdatadatabaseapp_flagsdart)
 - [lib/data/database/database_helper.dart](#libdatadatabasedatabase_helperdart)
 - [lib/domain/models/cube_algorithm.dart](#libdomainmodelscube_algorithmdart)
 - [lib/domain/models/cube_color.dart](#libdomainmodelscube_colordart)
@@ -24,6 +26,7 @@
 - [lib/presentation/screens/camera_scanner_screen.dart](#libpresentationscreenscamera_scanner_screendart)
 - [lib/presentation/screens/center_setup_screen.dart](#libpresentationscreenscenter_setup_screendart)
 - [lib/presentation/screens/color_calibration_screen.dart](#libpresentationscreenscolor_calibration_screendart)
+- [lib/presentation/screens/learn_solve_screen.dart](#libpresentationscreenslearn_solve_screendart)
 - [lib/presentation/screens/manual_input_screen.dart](#libpresentationscreensmanual_input_screendart)
 - [lib/presentation/screens/onboarding_slide_data.dart](#libpresentationscreensonboarding_slide_datadart)
 - [lib/presentation/screens/onboarding_tutorial_screen.dart](#libpresentationscreensonboarding_tutorial_screendart)
@@ -31,46 +34,63 @@
 - [lib/presentation/screens/solution_viewer_screen.dart](#libpresentationscreenssolution_viewer_screendart)
 - [lib/presentation/state/scanner_provider.dart](#libpresentationstatescanner_providerdart)
 - [lib/presentation/widgets/algorithm_card_widget.dart](#libpresentationwidgetsalgorithm_card_widgetdart)
+- [lib/presentation/widgets/algorithm_guide.dart](#libpresentationwidgetsalgorithm_guidedart)
 - [lib/presentation/widgets/app_drawer.dart](#libpresentationwidgetsapp_drawerdart)
+- [lib/presentation/widgets/calibration_complete_dialog.dart](#libpresentationwidgetscalibration_complete_dialogdart)
 - [lib/presentation/widgets/camera_overlay_grid.dart](#libpresentationwidgetscamera_overlay_griddart)
 - [lib/presentation/widgets/cube_2d_painter.dart](#libpresentationwidgetscube_2d_painterdart)
 - [lib/presentation/widgets/cube_3d_painter.dart](#libpresentationwidgetscube_3d_painterdart)
 - [lib/presentation/widgets/cube_3d_view.dart](#libpresentationwidgetscube_3d_viewdart)
+- [lib/presentation/widgets/first_run_gate.dart](#libpresentationwidgetsfirst_run_gatedart)
 - [lib/presentation/widgets/manual_color_picker_dialog.dart](#libpresentationwidgetsmanual_color_picker_dialogdart)
+- [lib/presentation/widgets/move_text.dart](#libpresentationwidgetsmove_textdart)
 - [lib/presentation/widgets/onboarding_slide_widget.dart](#libpresentationwidgetsonboarding_slide_widgetdart)
+- [lib/presentation/widgets/onboarding_visuals.dart](#libpresentationwidgetsonboarding_visualsdart)
 - [lib/presentation/widgets/saved_scrambles_modal.dart](#libpresentationwidgetssaved_scrambles_modaldart)
 - [lib/presentation/widgets/scanner_bottom_controls.dart](#libpresentationwidgetsscanner_bottom_controlsdart)
 - [lib/presentation/widgets/scanner_prompt_banner.dart](#libpresentationwidgetsscanner_prompt_bannerdart)
+- [lib/solver/beginner_solver.dart](#libsolverbeginner_solverdart)
+- [lib/solver/facelet_moves.dart](#libsolverfacelet_movesdart)
 - [lib/solver/kociemba_solver.dart](#libsolverkociemba_solverdart)
+- [lib/vision/color/session_color_balancer.dart](#libvisioncolorsession_color_balancerdart)
+- [lib/vision/color/sticker_classifier.dart](#libvisioncolorsticker_classifierdart)
 - [lib/vision/consensus/dual_vision_consensus_engine.dart](#libvisionconsensusdual_vision_consensus_enginedart)
 - [lib/vision/grid/face_grid_extractor.dart](#libvisiongridface_grid_extractordart)
+- [lib/vision/grid/reading_smoother.dart](#libvisiongridreading_smootherdart)
+- [lib/vision/grid/scan_grid_geometry.dart](#libvisiongridscan_grid_geometrydart)
 - [lib/vision/hsv/hsv_color_segmenter.dart](#libvisionhsvhsv_color_segmenterdart)
 - [lib/vision/hsv/yuv_color_sampler.dart](#libvisionhsvyuv_color_samplerdart)
 - [lib/vision/interfaces/vision_engine.dart](#libvisioninterfacesvision_enginedart)
 - [lib/vision/lab/lab_color_segmenter.dart](#libvisionlablab_color_segmenterdart)
-- [lib/vision/yolo/yolo_cube_vision_engine.dart](#libvisionyoloyolo_cube_vision_enginedart)
+- [scripts/generate_logo.py](#scriptsgenerate_logopy)
 - [scripts/parse_functions.py](#scriptsparse_functionspy)
 - [test/algorithm_execution_verification_test.dart](#testalgorithm_execution_verification_testdart)
 - [test/algorithm_repository_test.dart](#testalgorithm_repository_testdart)
 - [test/algorithm_visualizer_screen_test.dart](#testalgorithm_visualizer_screen_testdart)
 - [test/animated_visualizer_active_cube_test.dart](#testanimated_visualizer_active_cube_testdart)
 - [test/app_drawer_and_settings_test.dart](#testapp_drawer_and_settings_testdart)
+- [test/beginner_solver_test.dart](#testbeginner_solver_testdart)
 - [test/camera_scanner_widget_test.dart](#testcamera_scanner_widget_testdart)
 - [test/center_setup_screen_test.dart](#testcenter_setup_screen_testdart)
 - [test/color_calibration_database_test.dart](#testcolor_calibration_database_testdart)
 - [test/color_calibration_screen_test.dart](#testcolor_calibration_screen_testdart)
 - [test/cube_3d_painter_test.dart](#testcube_3d_painter_testdart)
+- [test/cube_turn_animation_test.dart](#testcube_turn_animation_testdart)
 - [test/cuber_test.dart](#testcuber_testdart)
+- [test/custom_center_scheme_test.dart](#testcustom_center_scheme_testdart)
 - [test/digital_twin_test.dart](#testdigital_twin_testdart)
 - [test/domain_and_solver_test.dart](#testdomain_and_solver_testdart)
 - [test/dual_vision_consensus_test.dart](#testdual_vision_consensus_testdart)
 - [test/dynamic_face_orientation_test.dart](#testdynamic_face_orientation_testdart)
+- [test/first_run_test.dart](#testfirst_run_testdart)
 - [test/hsv_color_segmenter_test.dart](#testhsv_color_segmenter_testdart)
 - [test/hsv_segmenter_extended_test.dart](#testhsv_segmenter_extended_testdart)
 - [test/kociemba_solver_comprehensive_test.dart](#testkociemba_solver_comprehensive_testdart)
+- [test/learn_solve_screen_test.dart](#testlearn_solve_screen_testdart)
 - [test/manual_color_editor_test.dart](#testmanual_color_editor_testdart)
 - [test/onboarding_tutorial_screen_test.dart](#testonboarding_tutorial_screen_testdart)
 - [test/parity_checker_test.dart](#testparity_checker_testdart)
+- [test/poor_lighting_scan_test.dart](#testpoor_lighting_scan_testdart)
 - [test/saved_scramble_database_test.dart](#testsaved_scramble_database_testdart)
 - [test/scanner_provider_test.dart](#testscanner_provider_testdart)
 - [test/step_zero_solution_viewer_test.dart](#teststep_zero_solution_viewer_testdart)
@@ -84,7 +104,13 @@
 | Type | Name / Signature | Line | Description |
 | :--- | :--- | :--- | :--- |
 | `class` | `class AppConfig {` | L6 | Centralized Configuration Manager Loads and exposes application-wide constants, vision thresholds, and solver settings. |
-| `function` | `static Future<void> initialize() async` | L25 | Load configuration from asset JSON or fallback defaults |
+| `function` | `static Future<void> initialize() async` | L21 | Load configuration from asset JSON or fallback defaults |
+
+### lib/core/theme/app_theme.dart
+
+| Type | Name / Signature | Line | Description |
+| :--- | :--- | :--- | :--- |
+| `class` | `class AppTheme {` | L4 | Shared palette and widget styling for the whole app. |
 
 ### lib/core/utils/logger.dart
 
@@ -95,6 +121,14 @@
 | `function` | `static void info(String message, {String tag = _defaultTag})` | L18 | Log an INFO message |
 | `function` | `static void warning(String message, {String tag = _defaultTag, Object? error, StackTrace? stackTrace})` | L23 | Log a WARNING message |
 | `function` | `static int _levelToInt(LogLevel level)` | L69 | No docstring provided. |
+
+### lib/data/database/app_flags.dart
+
+| Type | Name / Signature | Line | Description |
+| :--- | :--- | :--- | :--- |
+| `class` | `class AppFlags {` | L5 | Small yes/no facts about this install, kept in the app database. |
+| `function` | `static Future<bool> isSet(String name) async` | L9 | No docstring provided. |
+| `function` | `static Future<void> set(String name) async` | L16 | No docstring provided. |
 
 ### lib/data/database/database_helper.dart
 
@@ -204,20 +238,20 @@
 
 | Type | Name / Signature | Line | Description |
 | :--- | :--- | :--- | :--- |
-| `function` | `void main() async` | L9 | No docstring provided. |
-| `class` | `class RubiksSolverApp extends StatelessWidget {` | L39 | Root Application Widget |
-| `function` | `Widget build(BuildContext context)` | L43 | No docstring provided. |
+| `function` | `void main() async` | L10 | No docstring provided. |
+| `class` | `class RubiksSolverApp extends StatelessWidget {` | L40 | Root Application Widget |
+| `function` | `Widget build(BuildContext context)` | L44 | No docstring provided. |
 
 ### lib/presentation/screens/algorithm_library_screen.dart
 
 | Type | Name / Signature | Line | Description |
 | :--- | :--- | :--- | :--- |
-| `class` | `class AlgorithmLibraryScreen extends StatefulWidget {` | L8 | Algorithm Library & CFOP Learning Hub Screen Allows browsing algorithms across Beginner, Intermediate, and Advanced tiers with rich 3D visualization. |
-| `class` | `class _AlgorithmLibraryScreenState extends State<AlgorithmLibraryScreen> with SingleTickerProviderStateMixin {` | L15 | No docstring provided. |
-| `function` | `void initState()` | L21 | No docstring provided. |
-| `function` | `void dispose()` | L32 | No docstring provided. |
-| `function` | `List<CubeAlgorithm> _getFilteredAlgorithms(AlgorithmLevel level)` | L37 | No docstring provided. |
-| `function` | `Widget build(BuildContext context)` | L55 | No docstring provided. |
+| `class` | `class AlgorithmLibraryScreen extends StatefulWidget {` | L9 | Algorithm Library & CFOP Learning Hub Screen Allows browsing algorithms across Beginner, Intermediate, and Advanced tiers with rich 3D visualization. |
+| `class` | `class _AlgorithmLibraryScreenState extends State<AlgorithmLibraryScreen> with SingleTickerProviderStateMixin {` | L16 | No docstring provided. |
+| `function` | `void initState()` | L22 | No docstring provided. |
+| `function` | `void dispose()` | L33 | No docstring provided. |
+| `function` | `List<CubeAlgorithm> _getFilteredAlgorithms(AlgorithmLevel level)` | L38 | No docstring provided. |
+| `function` | `Widget build(BuildContext context)` | L56 | No docstring provided. |
 | `function` | `Widget _buildLevelTab(AlgorithmLevel level)` | L131 | No docstring provided. |
 | `function` | `Widget _buildRoadmapTab()` | L194 | No docstring provided. |
 
@@ -225,45 +259,46 @@
 
 | Type | Name / Signature | Line | Description |
 | :--- | :--- | :--- | :--- |
-| `class` | `class AlgorithmVisualizerScreen extends StatefulWidget {` | L11 | Full-Screen Interactive 3D Algorithm Visualizer and Step-by-Step Player Supports switching between Target Case Setup and Active Scrambled Cube |
-| `class` | `class _AlgorithmVisualizerScreenState extends State<AlgorithmVisualizerScreen> {` | L23 | No docstring provided. |
-| `function` | `void initState()` | L33 | No docstring provided. |
-| `function` | `void dispose()` | L39 | No docstring provided. |
-| `function` | `void _togglePlayPause()` | L44 | No docstring provided. |
-| `function` | `void _startPlaybackTimer()` | L57 | No docstring provided. |
-| `function` | `void _nextMove()` | L74 | No docstring provided. |
-| `function` | `void _prevMove()` | L80 | No docstring provided. |
-| `function` | `void _reset()` | L86 | No docstring provided. |
-| `function` | `String _getMoveExplanation(String move)` | L94 | No docstring provided. |
-| `function` | `Widget build(BuildContext context)` | L120 | No docstring provided. |
+| `class` | `class AlgorithmVisualizerScreen extends StatefulWidget {` | L13 | Full-Screen Interactive 3D Algorithm Visualizer and Step-by-Step Player Supports switching between Target Case Setup and Active Scrambled Cube |
+| `class` | `class _AlgorithmVisualizerScreenState extends State<AlgorithmVisualizerScreen> {` | L25 | No docstring provided. |
+| `function` | `void initState()` | L35 | No docstring provided. |
+| `function` | `void dispose()` | L41 | No docstring provided. |
+| `function` | `void _togglePlayPause()` | L46 | No docstring provided. |
+| `function` | `void _startPlaybackTimer()` | L59 | No docstring provided. |
+| `function` | `void _nextMove()` | L76 | No docstring provided. |
+| `function` | `void _prevMove()` | L82 | No docstring provided. |
+| `function` | `void _reset()` | L88 | No docstring provided. |
+| `function` | `String _getMoveExplanation(String move)` | L96 | No docstring provided. |
+| `function` | `Widget build(BuildContext context)` | L116 | No docstring provided. |
 
 ### lib/presentation/screens/camera_scanner_screen.dart
 
 | Type | Name / Signature | Line | Description |
 | :--- | :--- | :--- | :--- |
-| `class` | `class CameraScannerScreen extends StatefulWidget {` | L18 | Guided 6-Face Camera Scanner Screen with Live Hardware Camera Feed & Flashlight by Default |
-| `class` | `class _CameraScannerScreenState extends State<CameraScannerScreen> with WidgetsBindingObserver {` | L25 | No docstring provided. |
-| `function` | `void initState()` | L37 | No docstring provided. |
-| `function` | `Future<void> _loadSavedColorProfile() async` | L44 | No docstring provided. |
-| `function` | `Future<void> _navigateWithCameraPause(Widget screen) async` | L53 | No docstring provided. |
-| `function` | `void didChangeAppLifecycleState(AppLifecycleState state)` | L84 | No docstring provided. |
-| `function` | `Future<void> _initializeCamera() async` | L99 | No docstring provided. |
-| `function` | `Future<void> _toggleFlashlight() async` | L185 | No docstring provided. |
-| `function` | `void dispose()` | L197 | No docstring provided. |
-| `function` | `Widget build(BuildContext context)` | L207 | No docstring provided. |
+| `class` | `class CameraScannerScreen extends StatefulWidget {` | L21 | Guided 6-Face Camera Scanner Screen with Live Hardware Camera Feed |
+| `class` | `class _CameraScannerScreenState extends State<CameraScannerScreen> with WidgetsBindingObserver {` | L28 | No docstring provided. |
+| `function` | `void initState()` | L44 | No docstring provided. |
+| `function` | `Future<void> _loadSavedColorProfile() async` | L51 | No docstring provided. |
+| `function` | `Future<void> _navigateWithCameraPause(Widget screen) async` | L60 | No docstring provided. |
+| `function` | `void didChangeAppLifecycleState(AppLifecycleState state)` | L91 | No docstring provided. |
+| `function` | `Future<void> _initializeCamera() async` | L106 | No docstring provided. |
+| `function` | `double _previewAspect(CameraController? controller)` | L202 | Width / height of the preview in portrait, where the sensor is rotated 90 degrees |
+| `function` | `Future<void> _toggleFlashlight() async` | L208 | No docstring provided. |
+| `function` | `void dispose()` | L220 | No docstring provided. |
+| `function` | `Widget build(BuildContext context)` | L230 | No docstring provided. |
 
 ### lib/presentation/screens/center_setup_screen.dart
 
 | Type | Name / Signature | Line | Description |
 | :--- | :--- | :--- | :--- |
-| `class` | `class CenterSetupScreen extends StatefulWidget {` | L8 | Screen allowing the user to configure their 6 physical cube center colors upfront. |
-| `class` | `class _CenterSetupScreenState extends State<CenterSetupScreen> {` | L18 | No docstring provided. |
-| `function` | `void initState()` | L28 | No docstring provided. |
-| `function` | `void _applyStandardBoyPreset()` | L39 | No docstring provided. |
-| `function` | `void _setColorForSelectedPosition(CubeColor color)` | L50 | No docstring provided. |
-| `function` | `CubeColor _getColorForPosition(String pos)` | L75 | No docstring provided. |
-| `function` | `void _confirmCenters()` | L92 | No docstring provided. |
-| `function` | `Widget build(BuildContext context)` | L116 | No docstring provided. |
+| `class` | `class CenterSetupScreen extends StatefulWidget {` | L9 | Screen allowing the user to configure their 6 physical cube center colors upfront. |
+| `class` | `class _CenterSetupScreenState extends State<CenterSetupScreen> {` | L19 | No docstring provided. |
+| `function` | `void initState()` | L29 | No docstring provided. |
+| `function` | `void _applyStandardBoyPreset()` | L40 | No docstring provided. |
+| `function` | `void _setColorForSelectedPosition(CubeColor color)` | L51 | No docstring provided. |
+| `function` | `CubeColor _getColorForPosition(String pos)` | L76 | No docstring provided. |
+| `function` | `void _confirmCenters()` | L93 | No docstring provided. |
+| `function` | `Widget build(BuildContext context)` | L117 | No docstring provided. |
 | `function` | `Widget _buildHeaderInstructions()` | L155 | No docstring provided. |
 | `function` | `Widget _buildUnfoldedNet()` | L180 | Unfolded 2D Cross Net of the 6 Cube Centers |
 | `function` | `Widget _buildCenterTile(String positionKey, String label)` | L220 | No docstring provided. |
@@ -275,44 +310,61 @@
 
 | Type | Name / Signature | Line | Description |
 | :--- | :--- | :--- | :--- |
-| `class` | `class ColorCalibrationScreen extends StatefulWidget {` | L13 | 6-Color Baseline Calibration Screen Guides the user through scanning a single sticker of each color to calibrate lighting-independent baseline profiles saved persistently in SQLite. |
-| `class` | `class _ColorCalibrationScreenState extends State<ColorCalibrationScreen> {` | L20 | No docstring provided. |
-| `function` | `void initState()` | L37 | No docstring provided. |
-| `function` | `Future<void> _initCamera() async` | L42 | No docstring provided. |
-| `function` | `Future<void> _cleanlyCloseCamera() async` | L72 | No docstring provided. |
-| `function` | `void dispose()` | L88 | No docstring provided. |
-| `function` | `Future<void> _toggleFlashlight() async` | L95 | No docstring provided. |
-| `function` | `Future<void> _sampleCurrentColor() async` | L106 | No docstring provided. |
-| `function` | `List<int> _getDefaultRGB(CubeColor color)` | L123 | No docstring provided. |
-| `function` | `Future<void> _saveCalibrationProfile() async` | L134 | No docstring provided. |
-| `function` | `Widget build(BuildContext context)` | L197 | No docstring provided. |
+| `class` | `class ColorCalibrationScreen extends StatefulWidget {` | L16 | 6-Color Baseline Calibration Screen Guides the user through scanning a single sticker of each color to calibrate lighting-independent baseline profiles saved persistently in SQLite. |
+| `class` | `class _ColorCalibrationScreenState extends State<ColorCalibrationScreen> {` | L26 | No docstring provided. |
+| `function` | `void initState()` | L44 | No docstring provided. |
+| `function` | `Future<void> _initCamera() async` | L49 | No docstring provided. |
+| `function` | `Future<void> _cleanlyCloseCamera() async` | L89 | No docstring provided. |
+| `function` | `void dispose()` | L105 | No docstring provided. |
+| `function` | `Future<void> _toggleFlashlight() async` | L112 | No docstring provided. |
+| `function` | `Future<void> _sampleCurrentColor() async` | L123 | No docstring provided. |
+| `function` | `Future<void> _saveCalibrationProfile() async` | L145 | No docstring provided. |
+| `function` | `Widget build(BuildContext context)` | L179 | No docstring provided. |
+
+### lib/presentation/screens/learn_solve_screen.dart
+
+| Type | Name / Signature | Line | Description |
+| :--- | :--- | :--- | :--- |
+| `class` | `class LearnSolveScreen extends StatefulWidget {` | L15 | Walks through the whole beginner method, from the scanned cube to solved. |
+| `class` | `class _LearnSolveScreenState extends State<LearnSolveScreen> {` | L26 | No docstring provided. |
+| `function` | `void initState()` | L46 | No docstring provided. |
+| `function` | `void dispose()` | L86 | No docstring provided. |
+| `function` | `void _go(int index)` | L106 | No docstring provided. |
+| `function` | `void _stop()` | L111 | No docstring provided. |
+| `function` | `void _togglePlay()` | L116 | No docstring provided. |
+| `function` | `void _skipStage()` | L123 | Jumps to just before the next stage that needs any turns |
+| `function` | `Widget build(BuildContext context)` | L133 | No docstring provided. |
+| `function` | `Widget _empty()` | L140 | No docstring provided. |
+| `function` | `Widget _lesson()` | L153 | No docstring provided. |
+| `function` | `Widget _card(List<Widget> children)` | L249 | No docstring provided. |
+| `function` | `Widget _controls(bool done)` | L258 | No docstring provided. |
 
 ### lib/presentation/screens/manual_input_screen.dart
 
 | Type | Name / Signature | Line | Description |
 | :--- | :--- | :--- | :--- |
-| `class` | `class ManualInputScreen extends StatelessWidget {` | L13 | Full 6-Face Manual Matrix Entry & Color Editor Screen |
-| `function` | `Widget build(BuildContext context)` | L17 | No docstring provided. |
+| `class` | `class ManualInputScreen extends StatelessWidget {` | L14 | Full 6-Face Manual Matrix Entry & Color Editor Screen |
+| `function` | `Widget build(BuildContext context)` | L18 | No docstring provided. |
 
 ### lib/presentation/screens/onboarding_slide_data.dart
 
 | Type | Name / Signature | Line | Description |
 | :--- | :--- | :--- | :--- |
-| `class` | `class OnboardingSlideData {` | L4 | Data model representing a single step/slide in the interactive onboarding tutorial. |
-| `class` | `class OnboardingSlideRepository {` | L42 | Predefined list of comprehensive tutorial slides teaching all core features of the app. |
-| `function` | `static List<OnboardingSlideData> getSlides()` | L44 | Returns the complete list of 6 guided tutorial slides. |
+| `class` | `class OnboardingSlideData {` | L5 | Data model representing a single step/slide in the interactive onboarding tutorial. |
+| `class` | `class OnboardingSlideRepository {` | L43 | Predefined list of comprehensive tutorial slides teaching all core features of the app. |
+| `function` | `static List<OnboardingSlideData> getSlides()` | L45 | Returns the complete list of 6 guided tutorial slides. |
 
 ### lib/presentation/screens/onboarding_tutorial_screen.dart
 
 | Type | Name / Signature | Line | Description |
 | :--- | :--- | :--- | :--- |
-| `class` | `class OnboardingTutorialScreen extends StatefulWidget {` | L8 | Full Interactive Onboarding Tutorial Screen. Guides new users through scanning, face orientation, manual sticker editing, and the 3D move player. |
-| `class` | `class _OnboardingTutorialScreenState extends State<OnboardingTutorialScreen> {` | L21 | No docstring provided. |
-| `function` | `void dispose()` | L27 | No docstring provided. |
-| `function` | `void _finishTutorial()` | L32 | No docstring provided. |
-| `function` | `void _nextPage()` | L41 | No docstring provided. |
-| `function` | `void _previousPage()` | L53 | No docstring provided. |
-| `function` | `Widget build(BuildContext context)` | L64 | No docstring provided. |
+| `class` | `class OnboardingTutorialScreen extends StatefulWidget {` | L9 | Full Interactive Onboarding Tutorial Screen. Guides new users through scanning, face orientation, manual sticker editing, and the 3D move player. |
+| `class` | `class _OnboardingTutorialScreenState extends State<OnboardingTutorialScreen> {` | L22 | No docstring provided. |
+| `function` | `void dispose()` | L28 | No docstring provided. |
+| `function` | `void _finishTutorial()` | L33 | No docstring provided. |
+| `function` | `void _nextPage()` | L42 | No docstring provided. |
+| `function` | `void _previousPage()` | L54 | No docstring provided. |
+| `function` | `Widget build(BuildContext context)` | L65 | No docstring provided. |
 | `function` | `Widget _buildBottomNavigationPanel(bool isLastPage, OnboardingSlideData currentSlide)` | L130 | Bottom sticky navigation panel containing animated dot indicators and Action Buttons |
 | `function` | `Widget _buildPageDot(int index)` | L198 | Animated dot indicator showing current slide position |
 
@@ -320,103 +372,116 @@
 
 | Type | Name / Signature | Line | Description |
 | :--- | :--- | :--- | :--- |
-| `class` | `class SettingsScreen extends StatefulWidget {` | L10 | Settings and Customization Screen |
-| `class` | `class _SettingsScreenState extends State<SettingsScreen> {` | L17 | No docstring provided. |
+| `class` | `class SettingsScreen extends StatefulWidget {` | L11 | Settings and Customization Screen |
+| `class` | `class _SettingsScreenState extends State<SettingsScreen> {` | L18 | No docstring provided. |
 | `function` | `void initState()` | L26 | No docstring provided. |
 | `function` | `Future<void> _loadSettings() async` | L31 | No docstring provided. |
 | `function` | `Future<void> _setActiveProfile(String profileId) async` | L47 | No docstring provided. |
 | `function` | `Future<void> _confirmClearScrambles() async` | L70 | No docstring provided. |
 | `function` | `Widget build(BuildContext context)` | L103 | No docstring provided. |
-| `function` | `Widget _buildSectionTitle(String title)` | L230 | No docstring provided. |
+| `function` | `Widget _buildSectionTitle(String title)` | L212 | No docstring provided. |
 
 ### lib/presentation/screens/solution_viewer_screen.dart
 
 | Type | Name / Signature | Line | Description |
 | :--- | :--- | :--- | :--- |
-| `class` | `class SolutionViewerScreen extends StatefulWidget {` | L11 | Solution Viewer Screen Allows playback and step-by-step guidance for calculated Rubik's Cube solution moves. Features Step 0 (Initial Scramble Preview) and smooth animated 3D playback. |
-| `class` | `class _SolutionViewerScreenState extends State<SolutionViewerScreen> {` | L29 | No docstring provided. |
-| `function` | `void dispose()` | L38 | No docstring provided. |
-| `function` | `void _togglePlayPause()` | L43 | No docstring provided. |
-| `function` | `void _startPlaybackTimer()` | L56 | No docstring provided. |
-| `function` | `void _nextMove()` | L69 | No docstring provided. |
-| `function` | `void _prevMove()` | L75 | No docstring provided. |
-| `function` | `String _getMoveInstruction(String move)` | L81 | No docstring provided. |
-| `function` | `Widget build(BuildContext context)` | L117 | No docstring provided. |
+| `class` | `class SolutionViewerScreen extends StatefulWidget {` | L13 | Solution Viewer Screen Allows playback and step-by-step guidance for calculated Rubik's Cube solution moves. Features Step 0 (Initial Scramble Preview) and smooth animated 3D playback. |
+| `class` | `class _SolutionViewerScreenState extends State<SolutionViewerScreen> {` | L31 | No docstring provided. |
+| `function` | `void dispose()` | L40 | No docstring provided. |
+| `function` | `void _togglePlayPause()` | L45 | No docstring provided. |
+| `function` | `void _startPlaybackTimer()` | L58 | No docstring provided. |
+| `function` | `void _nextMove()` | L71 | No docstring provided. |
+| `function` | `void _prevMove()` | L77 | No docstring provided. |
+| `function` | `String _getMoveInstruction(String move)` | L83 | No docstring provided. |
+| `function` | `Widget build(BuildContext context)` | L119 | No docstring provided. |
 
 ### lib/presentation/state/scanner_provider.dart
 
 | Type | Name / Signature | Line | Description |
 | :--- | :--- | :--- | :--- |
-| `class` | `class ScannerProvider extends ChangeNotifier {` | L22 | State Manager for Guided 6-Face Camera Scanner |
-| `function` | `List<CubeColor> getAdjacentCenters(CubeColor target)` | L87 | Helper returning the 4 adjacent colors for any target face based on current scheme |
-| `function` | `String getFaceDirectionLabel(CubeColor color)` | L92 | Get the physical direction label (Top, Bottom, Front, Back, Right, Left) for any center color |
-| `function` | `void updateDirectionColor(CubeColor targetFace, String direction, CubeColor color)` | L103 | Update direction color for a specific target face |
-| `function` | `void setCustomBaselines(Map<CubeColor, List<int>> baselines)` | L145 | No docstring provided. |
-| `function` | `void markNavigatedToSolution()` | L175 | Mark solution screen as navigated to prevent duplicate route pushes |
-| `function` | `Future<void> saveFace(List<CubeColor> faceletColors) async` | L180 | Save scanned facelets for current face and advance |
-| `function` | `void resetScan()` | L209 | Reset scanning progress back to first face |
-| `function` | `void previousStep()` | L221 | Go back to previous face step |
-| `function` | `void advanceStep()` | L230 | Manually advance to next face step |
-| `function` | `void updateFaceStickers(CubeColor faceColor, List<CubeColor> stickers)` | L239 | Manually update sticker colors for a specific face without triggering premature solve |
-| `function` | `Future<void> triggerSolve() async` | L264 | Explicitly trigger validation and pathfinding solver for 6-face matrix |
-| `function` | `Map<CubeColor, List<CubeColor>> getStandardBoyScannedFaces()` | L270 | Build standard BOY scanned faces mapping for solver and digital twin compatibility |
-| `function` | `Future<void> _validateAndSolve() async` | L291 | Assemble 54-facelet CubeState and execute solver |
-| `function` | `set solutionResultForTesting(SolutionResult? result)` | L381 | No docstring provided. |
-| `function` | `void notifyListenersForTesting()` | L386 | No docstring provided. |
-| `function` | `CubeColor _notationToColor(String char)` | L390 | No docstring provided. |
-| `function` | `Future<SolutionResult> _runSolverInBackground(String singmasterStr) async` | L404 | Top-level Isolate worker function for background pathfinding |
+| `class` | `class ScannerProvider extends ChangeNotifier {` | L23 | State Manager for Guided 6-Face Camera Scanner |
+| `function` | `List<CubeColor> getAdjacentCenters(CubeColor target)` | L84 | Helper returning the 4 adjacent colors for any target face based on current scheme |
+| `function` | `String getFaceDirectionLabel(CubeColor color)` | L89 | Get the physical direction label (Top, Bottom, Front, Back, Right, Left) for any center color |
+| `function` | `void updateDirectionColor(CubeColor targetFace, String direction, CubeColor color)` | L100 | Update direction color for a specific target face |
+| `function` | `void setCustomBaselines(Map<CubeColor, List<int>> baselines)` | L144 | No docstring provided. |
+| `function` | `void markNavigatedToSolution()` | L174 | Mark solution screen as navigated to prevent duplicate route pushes |
+| `function` | `Future<void> saveFace(List<CubeColor> faceletColors, {List<List<int>>? samples}) async` | L180 | Save scanned facelets for current face and advance. [samples] are the camera's RGB readings behind those colors, if any. |
+| `function` | `void resetScan()` | L211 | Reset scanning progress back to first face |
+| `function` | `void previousStep()` | L225 | Go back to previous face step |
+| `function` | `void advanceStep()` | L234 | Manually advance to next face step |
+| `function` | `void updateFaceStickers(CubeColor faceColor, List<CubeColor> stickers)` | L243 | Manually update sticker colors for a specific face without triggering premature solve |
+| `function` | `Future<void> triggerSolve() async` | L272 | Explicitly trigger validation and pathfinding solver for 6-face matrix |
+| `function` | `Map<CubeColor, List<CubeColor>> getStandardBoyScannedFaces()` | L278 | Build standard BOY scanned faces mapping for solver and digital twin compatibility |
+| `function` | `Future<void> _validateAndSolve() async` | L289 | Assemble 54-facelet CubeState and execute solver |
+| `function` | `set solutionResultForTesting(SolutionResult? result)` | L370 | No docstring provided. |
+| `function` | `void notifyListenersForTesting()` | L375 | No docstring provided. |
+| `function` | `Future<SolutionResult> _runSolverInBackground(String singmasterStr) async` | L382 | Top-level Isolate worker function for background pathfinding |
 
 ### lib/presentation/widgets/algorithm_card_widget.dart
 
 | Type | Name / Signature | Line | Description |
 | :--- | :--- | :--- | :--- |
-| `class` | `class AlgorithmCardWidget extends StatelessWidget {` | L7 | Card widget presenting a single [CubeAlgorithm] with metadata badges, move notation tags, and a direct "Visualize 3D" launch trigger. |
-| `function` | `Color _getLevelColor(AlgorithmLevel level)` | L15 | No docstring provided. |
-| `function` | `String _getLevelTitle(AlgorithmLevel level)` | L26 | No docstring provided. |
-| `function` | `Widget build(BuildContext context)` | L38 | No docstring provided. |
+| `class` | `class AlgorithmCardWidget extends StatelessWidget {` | L8 | Card widget presenting a single [CubeAlgorithm] with metadata badges, move notation tags, and a direct "Visualize 3D" launch trigger. |
+| `function` | `Color _getLevelColor(AlgorithmLevel level)` | L16 | No docstring provided. |
+| `function` | `String _getLevelTitle(AlgorithmLevel level)` | L27 | No docstring provided. |
+| `function` | `Widget build(BuildContext context)` | L39 | No docstring provided. |
+
+### lib/presentation/widgets/algorithm_guide.dart
+
+| Type | Name / Signature | Line | Description |
+| :--- | :--- | :--- | :--- |
+| `class` | `class AlgorithmGuide extends StatelessWidget {` | L8 | The written walk-through of an algorithm: set up, recognise, turn, check. |
+| `function` | `Widget build(BuildContext context)` | L15 | No docstring provided. |
 
 ### lib/presentation/widgets/app_drawer.dart
 
 | Type | Name / Signature | Line | Description |
 | :--- | :--- | :--- | :--- |
-| `class` | `class AppDrawer extends StatelessWidget {` | L11 | Navigation Drawer organizing application features and tools |
-| `function` | `void _navigate(BuildContext context, Widget screen)` | L19 | No docstring provided. |
-| `function` | `Widget build(BuildContext context)` | L29 | No docstring provided. |
-| `function` | `Widget _buildHeader()` | L101 | No docstring provided. |
-| `function` | `Widget _buildSectionHeader(String title)` | L137 | No docstring provided. |
+| `class` | `class AppDrawer extends StatelessWidget {` | L13 | Navigation Drawer organizing application features and tools |
+| `function` | `void _navigate(BuildContext context, Widget screen)` | L21 | No docstring provided. |
+| `function` | `Widget build(BuildContext context)` | L31 | No docstring provided. |
+| `function` | `Widget _buildHeader()` | L110 | No docstring provided. |
+| `function` | `Widget _buildSectionHeader(String title)` | L140 | No docstring provided. |
+
+### lib/presentation/widgets/calibration_complete_dialog.dart
+
+| Type | Name / Signature | Line | Description |
+| :--- | :--- | :--- | :--- |
+| `class` | `class CalibrationCompleteDialog extends StatelessWidget {` | L5 | Confirmation shown once all six colors have been calibrated |
+| `function` | `Widget build(BuildContext context)` | L11 | No docstring provided. |
 
 ### lib/presentation/widgets/camera_overlay_grid.dart
 
 | Type | Name / Signature | Line | Description |
 | :--- | :--- | :--- | :--- |
-| `class` | `class CameraOverlayGridPainter extends CustomPainter {` | L5 | Custom Painter drawing 3x3 target grid overlay on live camera preview |
-| `function` | `void paint(Canvas canvas, Size size)` | L15 | No docstring provided. |
-| `function` | `bool shouldRepaint(covariant CameraOverlayGridPainter oldDelegate)` | L85 | No docstring provided. |
+| `class` | `class CameraOverlayGridPainter extends CustomPainter {` | L7 | Custom Painter drawing 3x3 target grid overlay on live camera preview |
+| `function` | `void paint(Canvas canvas, Size size)` | L21 | No docstring provided. |
+| `function` | `bool shouldRepaint(covariant CameraOverlayGridPainter oldDelegate)` | L112 | No docstring provided. |
 
 ### lib/presentation/widgets/cube_2d_painter.dart
 
 | Type | Name / Signature | Line | Description |
 | :--- | :--- | :--- | :--- |
 | `class` | `class Cube2DPainter extends CustomPainter {` | L5 | 2D Cube Net Painter for displaying cube face state in solution viewer |
-| `function` | `void paint(Canvas canvas, Size size)` | L15 | No docstring provided. |
-| `function` | `bool shouldRepaint(covariant Cube2DPainter oldDelegate)` | L58 | No docstring provided. |
+| `function` | `void paint(Canvas canvas, Size size)` | L19 | No docstring provided. |
+| `function` | `bool shouldRepaint(covariant Cube2DPainter oldDelegate)` | L62 | No docstring provided. |
 
 ### lib/presentation/widgets/cube_3d_painter.dart
 
 | Type | Name / Signature | Line | Description |
 | :--- | :--- | :--- | :--- |
-| `class` | `class Vector3D {` | L8 | 3D Vector for perspective projection math and 3-axis rotation |
-| `function` | `Vector3D rotateY(double angle)` | L12 | No docstring provided. |
-| `function` | `Vector3D rotateX(double angle)` | L18 | No docstring provided. |
-| `function` | `Vector3D rotateZ(double angle)` | L24 | No docstring provided. |
-| `function` | `Offset project(double fov, double distance, Offset center)` | L30 | No docstring provided. |
-| `class` | `class _CubieFace3D {` | L37 | Helper class for sorting 3D cubie faces by Z-depth |
-| `class` | `class Cube3DPainter extends CustomPainter {` | L55 | Custom Painter rendering a physical 26-Cubie Digital Twin Rubik's Cube with smooth physical slice turn rotational animation. |
-| `function` | `void paint(Canvas canvas, Size size)` | L73 | No docstring provided. |
-| `function` | `double _calculateSliceAngle(Vector3i pos, String move)` | L253 | No docstring provided. |
-| `function` | `Vector3D _rotateVectorBySlice(Vector3D v, String move, double angle)` | L270 | No docstring provided. |
-| `function` | `bool _isFaceAffectedByMove(Vector3D normal, String move)` | L287 | No docstring provided. |
-| `function` | `bool shouldRepaint(covariant Cube3DPainter oldDelegate)` | L301 | No docstring provided. |
+| `class` | `class Vector3D {` | L9 | 3D Vector for perspective projection math and 3-axis rotation |
+| `function` | `Vector3D rotateY(double angle)` | L13 | No docstring provided. |
+| `function` | `Vector3D rotateX(double angle)` | L19 | No docstring provided. |
+| `function` | `Vector3D rotateZ(double angle)` | L25 | No docstring provided. |
+| `function` | `Offset project(double fov, double distance, Offset center)` | L31 | No docstring provided. |
+| `class` | `class _CubieFace3D {` | L38 | Helper class for sorting 3D cubie faces by Z-depth |
+| `class` | `class Cube3DPainter extends CustomPainter {` | L56 | Custom Painter rendering a physical 26-Cubie Digital Twin Rubik's Cube with smooth physical slice turn rotational animation. |
+| `function` | `void paint(Canvas canvas, Size size)` | L74 | No docstring provided. |
+| `function` | `static double startAngle(Vector3i pos, String move)` | L261 | Angle that takes a piece of [move]'s layer from where the finished turn left it back to where it started. The animation runs it down to zero. |
+| `function` | `static Vector3D turn(Vector3D v, String move, double angle)` | L280 | Rotates [v] about the axis of [move]'s face. |
+| `function` | `bool _isFaceAffectedByMove(Vector3D normal, String move)` | L289 | No docstring provided. |
+| `function` | `bool shouldRepaint(covariant Cube3DPainter oldDelegate)` | L303 | No docstring provided. |
 
 ### lib/presentation/widgets/cube_3d_view.dart
 
@@ -424,68 +489,123 @@
 | :--- | :--- | :--- | :--- |
 | `class` | `class Cube3DView extends StatefulWidget {` | L18 | Interactive Touch-Rotatable 3D Cube Projection View Widget with Smooth Physics-Based Slice Turning Animations. |
 | `class` | `class _Cube3DViewState extends State<Cube3DView> with SingleTickerProviderStateMixin {` | L38 | No docstring provided. |
-| `function` | `void initState()` | L46 | No docstring provided. |
-| `function` | `void didUpdateWidget(covariant Cube3DView oldWidget)` | L60 | No docstring provided. |
-| `function` | `void dispose()` | L68 | No docstring provided. |
-| `function` | `Map<CubeColor, List<CubeColor>> _getTransformedFacesAtStep()` | L74 | Compute animated facelet colors at current move step |
-| `function` | `CubeColor _notationToColor(String char)` | L117 | No docstring provided. |
-| `function` | `Widget build(BuildContext context)` | L130 | No docstring provided. |
+| `function` | `void initState()` | L47 | No docstring provided. |
+| `function` | `void didUpdateWidget(covariant Cube3DView oldWidget)` | L61 | No docstring provided. |
+| `function` | `static String _inverse(String move)` | L78 | No docstring provided. |
+| `function` | `void dispose()` | L84 | No docstring provided. |
+| `function` | `Map<CubeColor, List<CubeColor>> _getTransformedFacesAtStep()` | L90 | Compute animated facelet colors at current move step |
+| `function` | `CubeColor _notationToColor(String char)` | L133 | No docstring provided. |
+| `function` | `Widget build(BuildContext context)` | L146 | No docstring provided. |
+
+### lib/presentation/widgets/first_run_gate.dart
+
+| Type | Name / Signature | Line | Description |
+| :--- | :--- | :--- | :--- |
+| `class` | `class FirstRunGate extends StatefulWidget {` | L8 | Shows the tutorial before the scanner the first time the app is opened. |
+| `class` | `class _FirstRunGateState extends State<FirstRunGate> {` | L15 | No docstring provided. |
+| `function` | `void initState()` | L19 | No docstring provided. |
+| `function` | `Future<void> _load() async` | L24 | No docstring provided. |
+| `function` | `void _finish()` | L35 | No docstring provided. |
+| `function` | `Widget build(BuildContext context)` | L41 | No docstring provided. |
 
 ### lib/presentation/widgets/manual_color_picker_dialog.dart
 
 | Type | Name / Signature | Line | Description |
 | :--- | :--- | :--- | :--- |
-| `class` | `class ManualColorPickerDialog extends StatefulWidget {` | L7 | Manual Sticker Color Override Dialog Widget Allows users to quickly customize and correct the 9 sticker colors of a single cube face. |
-| `class` | `class _ManualColorPickerDialogState extends State<ManualColorPickerDialog> {` | L34 | No docstring provided. |
-| `function` | `void initState()` | L39 | No docstring provided. |
-| `function` | `Widget build(BuildContext context)` | L45 | No docstring provided. |
+| `class` | `class ManualColorPickerDialog extends StatefulWidget {` | L8 | Manual Sticker Color Override Dialog Widget Allows users to quickly customize and correct the 9 sticker colors of a single cube face. |
+| `class` | `class _ManualColorPickerDialogState extends State<ManualColorPickerDialog> {` | L35 | No docstring provided. |
+| `function` | `void initState()` | L40 | No docstring provided. |
+| `function` | `Widget build(BuildContext context)` | L46 | No docstring provided. |
+
+### lib/presentation/widgets/move_text.dart
+
+| Type | Name / Signature | Line | Description |
+| :--- | :--- | :--- | :--- |
+| `class` | `class MoveText {` | L4 | Plain-language instructions for one turn in Singmaster notation. |
+| `function` | `static String describe(String move, Map<CubeColor, CubeColor> colors)` | L25 | e.g. "Turn the right (red) face clockwise: push the right side up, away from you." |
 
 ### lib/presentation/widgets/onboarding_slide_widget.dart
 
 | Type | Name / Signature | Line | Description |
 | :--- | :--- | :--- | :--- |
-| `class` | `class OnboardingSlideWidget extends StatelessWidget {` | L5 | Reusable Presentation Card for a single Onboarding Tutorial Slide. |
-| `function` | `Widget build(BuildContext context)` | L23 | No docstring provided. |
-| `function` | `Widget _buildCategoryBadge()` | L48 | Category chip with accent border and glow effect |
-| `function` | `Widget _buildVisualHeroPreview()` | L76 | Visual graphic / interactive illustration container |
-| `function` | `Widget _buildVisualContent()` | L100 | Dynamic visual content depending on the slide's visualType |
-| `function` | `Widget _buildSmallCenterTag(String label, Color color)` | L253 | No docstring provided. |
-| `function` | `Widget _buildMoveBadge(String move)` | L265 | No docstring provided. |
-| `function` | `Widget _buildMiniFaceletGrid(List<Color> colors)` | L287 | No docstring provided. |
-| `function` | `Widget _buildTitleSection()` | L315 | No docstring provided. |
-| `function` | `Widget _buildBulletPointsCard()` | L342 | No docstring provided. |
-| `function` | `Widget _buildProTipContainer()` | L386 | No docstring provided. |
+| `class` | `class OnboardingSlideWidget extends StatelessWidget {` | L7 | Reusable Presentation Card for a single Onboarding Tutorial Slide. |
+| `function` | `Widget build(BuildContext context)` | L25 | No docstring provided. |
+| `function` | `Widget _buildCategoryBadge()` | L50 | Category chip with accent border and glow effect |
+| `function` | `Widget _buildVisualHeroPreview()` | L78 | Animated illustration container |
+| `function` | `Widget _buildTitleSection()` | L90 | No docstring provided. |
+| `function` | `Widget _buildBulletPointsCard()` | L117 | No docstring provided. |
+| `function` | `Widget _buildProTipContainer()` | L161 | No docstring provided. |
+
+### lib/presentation/widgets/onboarding_visuals.dart
+
+| Type | Name / Signature | Line | Description |
+| :--- | :--- | :--- | :--- |
+| `class` | `class OnboardingVisual extends StatefulWidget {` | L8 | Animated illustration of one tutorial slide. Plays once, tap to replay. |
+| `class` | `class _OnboardingVisualState extends State<OnboardingVisual> with SingleTickerProviderStateMixin {` | L17 | No docstring provided. |
+| `function` | `void initState()` | L34 | No docstring provided. |
+| `function` | `void dispose()` | L45 | No docstring provided. |
+| `function` | `Widget build(BuildContext context)` | L51 | No docstring provided. |
+| `function` | `Widget _cube(List<String> moves)` | L73 | A cube that starts [moves] away from solved and turns until it is solved |
+| `function` | `Widget _player()` | L89 | No docstring provided. |
+| `function` | `Widget _scan()` | L117 | No docstring provided. |
+| `function` | `Widget _centers()` | L154 | The unfolded cube, with the six centers appearing one after another |
+| `function` | `Widget _fix()` | L184 | One misread sticker gets tapped and corrected |
+| `function` | `Widget _ready()` | L203 | No docstring provided. |
+| `function` | `Widget _swatch(CubeColor color, {required double width, required double height})` | L210 | No docstring provided. |
+| `function` | `Widget _grid(List<CubeColor?> colors, {CubeColor? ring, int ringAt = 4})` | L219 | 3x3 face; null cells are blank. [ring] outlines the cell at [ringAt]. |
 
 ### lib/presentation/widgets/saved_scrambles_modal.dart
 
 | Type | Name / Signature | Line | Description |
 | :--- | :--- | :--- | :--- |
-| `class` | `class SavedScramblesModal extends StatefulWidget {` | L9 | Modal dialog for Saving, Loading, and Managing persistent SQLite Cube States & Presets |
-| `function` | `static void show(BuildContext context)` | L12 | No docstring provided. |
-| `class` | `class _SavedScramblesModalState extends State<SavedScramblesModal> {` | L25 | No docstring provided. |
-| `function` | `void initState()` | L32 | No docstring provided. |
-| `function` | `void dispose()` | L38 | No docstring provided. |
-| `function` | `Future<void> _loadScrambles() async` | L43 | No docstring provided. |
-| `function` | `Future<void> _saveCurrentCube(ScannerProvider scanner) async` | L52 | No docstring provided. |
-| `function` | `void _loadIntoScanner(SavedScramble scramble, ScannerProvider scanner)` | L92 | No docstring provided. |
-| `function` | `Future<void> _deleteScramble(String id) async` | L118 | No docstring provided. |
-| `function` | `Widget build(BuildContext context)` | L124 | No docstring provided. |
+| `class` | `class SavedScramblesModal extends StatefulWidget {` | L10 | Modal dialog for Saving, Loading, and Managing persistent SQLite Cube States & Presets |
+| `function` | `static void show(BuildContext context)` | L13 | No docstring provided. |
+| `class` | `class _SavedScramblesModalState extends State<SavedScramblesModal> {` | L26 | No docstring provided. |
+| `function` | `void initState()` | L42 | No docstring provided. |
+| `function` | `void dispose()` | L48 | No docstring provided. |
+| `function` | `Future<void> _loadScrambles() async` | L53 | No docstring provided. |
+| `function` | `Future<void> _saveCurrentCube(ScannerProvider scanner) async` | L62 | No docstring provided. |
+| `function` | `void _loadIntoScanner(SavedScramble scramble, ScannerProvider scanner)` | L105 | No docstring provided. |
+| `function` | `Future<void> _deleteScramble(String id) async` | L134 | No docstring provided. |
+| `function` | `Widget build(BuildContext context)` | L140 | No docstring provided. |
 
 ### lib/presentation/widgets/scanner_bottom_controls.dart
 
 | Type | Name / Signature | Line | Description |
 | :--- | :--- | :--- | :--- |
 | `class` | `class ScannerBottomControls extends StatelessWidget {` | L7 | Reusable bottom action bar for camera scanner (Manual Input + Capture Face) |
-| `function` | `Widget build(BuildContext context)` | L20 | No docstring provided. |
+| `function` | `Widget build(BuildContext context)` | L24 | No docstring provided. |
 
 ### lib/presentation/widgets/scanner_prompt_banner.dart
 
 | Type | Name / Signature | Line | Description |
 | :--- | :--- | :--- | :--- |
-| `class` | `class ScannerPromptBanner extends StatelessWidget {` | L5 | Presentation banner widget displaying orientation instructions and adjacent center references for the target scanning face. |
-| `function` | `String _getOrientationPrompt(CubeColor target)` | L27 | No docstring provided. |
+| `class` | `class ScannerPromptBanner extends StatelessWidget {` | L6 | Presentation banner widget displaying orientation instructions and adjacent center references for the target scanning face. |
 | `function` | `Widget build(BuildContext context)` | L46 | No docstring provided. |
-| `function` | `Widget _buildDirectionBadge(String label, CubeColor centerColor)` | L107 | No docstring provided. |
+| `function` | `Widget _buildNeighbour(String label, CubeColor centerColor)` | L120 | No docstring provided. |
+
+### lib/solver/beginner_solver.dart
+
+| Type | Name / Signature | Line | Description |
+| :--- | :--- | :--- | :--- |
+| `class` | `class SolveSegment {` | L6 | A short group of turns with one purpose, e.g. placing one corner. |
+| `class` | `class SolveStage {` | L13 | One stage of the layer-by-layer method. |
+| `class` | `class BeginnerSolver {` | L29 | Solves a cube the way a beginner would, one layer at a time. The cube is a 54-letter string in URFDLB order. The first layer is D and the last layer is U, so the caller holds the cube with the first color down. Each stage searches short sequences of turns until its own pieces are home, ignoring every other sticker, which keeps the search small. |
+| `function` | `List<SolveStage> solve(String cube)` | L40 | No docstring provided. |
+| `function` | `static Map<String, List<String>> _rotations(String name, String sequence)` | L160 | [sequence] as it is, and as done from each of the other three sides. |
+| `function` | `List<String> _search(String start, List<int> goal, Map<String, List<String>> options)` | L173 | Breadth-first search for the fewest options that bring [goal] home. |
+| `function` | `static List<SolveSegment> _merged(List<SolveSegment> segments)` | L195 | Joins neighbouring turns of one face, within a segment and across segments that share a label (e.g. two top turns in a row). |
+
+### lib/solver/facelet_moves.dart
+
+| Type | Name / Signature | Line | Description |
+| :--- | :--- | :--- | :--- |
+| `class` | `class FaceletMoves {` | L2 | Turns on a cube written as 54 face letters in URFDLB order. |
+| `function` | `static List<int> _quarterTurn(String face)` | L28 | `result[i]` is the facelet that a clockwise turn brings to position i. |
+| `function` | `static List<int> permutation(List<String> moves)` | L61 | No docstring provided. |
+| `function` | `static String mask(String state, List<int> goal)` | L95 | Blanks every sticker that does not matter for bringing [goal] home. A goal naming only one sticker of a piece cares only where that color faces. |
+| `function` | `static List<String> simplify(List<String> moves)` | L118 | Cancels and joins consecutive turns of the same face. |
+| `function` | `static String upsideDown(String state)` | L132 | The same cube held upside down, front face still in front (D swaps with U and R with L). |
 
 ### lib/solver/kociemba_solver.dart
 
@@ -501,6 +621,21 @@
 | `function` | `static void _rotFace(List<String> s, int o)` | L316 | No docstring provided. |
 | `function` | `static void _cycle4(List<String> s, int i1, int i2, int i3, int i4)` | L323 | No docstring provided. |
 
+### lib/vision/color/session_color_balancer.dart
+
+| Type | Name / Signature | Line | Description |
+| :--- | :--- | :--- | :--- |
+| `class` | `class SessionColorBalancer {` | L10 | Re-reads a whole scan using the six center stickers as color references. The centers have known colors and were seen under the same light as the other stickers, so comparing against them cancels warm, cool or dim light. Exactly nine stickers of each color are assigned. |
+| `function` | `static LabColorValue _lab(List<int> rgb)` | L65 | No docstring provided. |
+| `function` | `static List<int> _minimumCostAssignment(List<List<double>> cost)` | L71 | Hungarian algorithm on a square matrix: the column chosen for each row |
+
+### lib/vision/color/sticker_classifier.dart
+
+| Type | Name / Signature | Line | Description |
+| :--- | :--- | :--- | :--- |
+| `class` | `class StickerClassifier {` | L5 | Classifies camera readings independently of how bright the scene is |
+| `function` | `static List<int> normalize(List<int> rgb)` | L12 | Scales an RGB reading so its strongest channel has a fixed brightness |
+
 ### lib/vision/consensus/dual_vision_consensus_engine.dart
 
 | Type | Name / Signature | Line | Description |
@@ -514,6 +649,22 @@
 | :--- | :--- | :--- | :--- |
 | `class` | `class FaceGridExtractor implements CubeVisionEngine {` | L6 | Concrete implementation of [CubeVisionEngine] using 3x3 grid sampling and HSV segmentation. |
 
+### lib/vision/grid/reading_smoother.dart
+
+| Type | Name / Signature | Line | Description |
+| :--- | :--- | :--- | :--- |
+| `class` | `class ReadingSmoother {` | L3 | Takes the per-channel median of the last few frames, so that flicker, hand shake or a momentary reflection does not decide a sticker's color |
+| `function` | `List<List<int>> add(List<List<int>> readings)` | L8 | Adds nine RGB readings and returns the smoothed nine |
+
+### lib/vision/grid/scan_grid_geometry.dart
+
+| Type | Name / Signature | Line | Description |
+| :--- | :--- | :--- | :--- |
+| `class` | `class ScanGridGeometry {` | L5 | One source of truth for where the scan grid is drawn and sampled |
+| `function` | `static Rect previewRect(Size area, double previewAspect)` | L7 | Where the camera preview sits inside [area], given its width / height |
+| `function` | `static Rect gridRect(Size area, double previewAspect)` | L19 | The 3x3 grid in [area] coordinates, always inside the preview |
+| `function` | `static Rect gridInPreview(Size area, double previewAspect)` | L26 | The grid as fractions (0 to 1) of the preview image |
+
 ### lib/vision/hsv/hsv_color_segmenter.dart
 
 | Type | Name / Signature | Line | Description |
@@ -526,7 +677,8 @@
 
 | Type | Name / Signature | Line | Description |
 | :--- | :--- | :--- | :--- |
-| `class` | `class YUVColorSampler {` | L9 | Converts YUV_420_888 camera image planes into 3x3 facelet [CubeColor] classifications. Includes 90-degree portrait orientation coordinate transform. |
+| `class` | `class YUVColorSampler {` | L6 | Reads the RGB color of each cell of a 3x3 grid from a YUV_420_888 frame. Includes 90-degree portrait orientation coordinate transform. |
+| `function` | `static List<List<int>> sampleGrid(CameraImage image, Rect grid)` | L12 | Nine RGB readings, row by row, for [grid] given as fractions of the portrait preview. Each is a median, which ignores glare spots and edges. |
 
 ### lib/vision/interfaces/vision_engine.dart
 
@@ -544,14 +696,16 @@
 | `function` | `static CubeColor classifyRGB(int r, int g, int b)` | L65 | Classify RGB sample using CIELAB Delta-E minimum perceptual distance |
 | `function` | `static double getDeltaEToColor(int r, int g, int b, CubeColor targetColor)` | L101 | Calculate Delta-E distance from RGB sample to a target CubeColor reference |
 
-### lib/vision/yolo/yolo_cube_vision_engine.dart
+### scripts/generate_logo.py
 
 | Type | Name / Signature | Line | Description |
 | :--- | :--- | :--- | :--- |
-| `class` | `class YoloCubeVisionEngine implements CubeVisionEngine {` | L7 | Lightweight YOLO TFLite Rubik's Cube Facelet & Color Detection Engine |
-| `function` | `Future<void> initialize() async` | L14 | No docstring provided. |
-| `function` | `Future<List<CubeColor>> processFrame(CameraImage image) async` | L20 | No docstring provided. |
-| `function` | `void dispose()` | L96 | No docstring provided. |
+| `function` | `def point(origin, u, v, a, b):` | L18 | No docstring provided. |
+| `function` | `def polygon(points, fill, stroke_width):` | L22 | No docstring provided. |
+| `function` | `def cube(cx, cy, edge):` | L28 | No docstring provided. |
+| `function` | `def brackets(half, length, radius, width):` | L50 | No docstring provided. |
+| `function` | `def mark(scale):` | L61 | No docstring provided. |
+| `function` | `def render(name, body):` | L67 | No docstring provided. |
 
 ### scripts/parse_functions.py
 
@@ -610,8 +764,18 @@
 | `function` | `setUpAll(() async` | L13 | No docstring provided. |
 | `function` | `group('AppDrawer & SettingsScreen Tests', ()` | L19 | No docstring provided. |
 | `function` | `testWidgets('AppDrawer renders all categorized navigation items and header', (tester) async` | L20 | No docstring provided. |
-| `function` | `testWidgets('SettingsScreen displays color profiles, flashlight toggle, and animation speed', (tester) async` | L57 | No docstring provided. |
-| `function` | `testWidgets('CameraScannerScreen opens AppDrawer from hamburger menu', (tester) async` | L106 | No docstring provided. |
+| `function` | `testWidgets('SettingsScreen displays color profiles and animation speed', (tester) async` | L57 | No docstring provided. |
+| `function` | `testWidgets('CameraScannerScreen opens AppDrawer from hamburger menu', (tester) async` | L100 | No docstring provided. |
+
+### test/beginner_solver_test.dart
+
+| Type | Name / Signature | Line | Description |
+| :--- | :--- | :--- | :--- |
+| `function` | `void main()` | L18 | No docstring provided. |
+| `function` | `test('facelet turns match the cube library', ()` | L19 | No docstring provided. |
+| `function` | `test('holding the cube upside down twice changes nothing', ()` | L26 | No docstring provided. |
+| `function` | `test('stage by stage turns solve any scramble', ()` | L32 | No docstring provided. |
+| `function` | `test('a solved cube needs no turns', ()` | L50 | No docstring provided. |
 
 ### test/camera_scanner_widget_test.dart
 
@@ -671,12 +835,28 @@
 | `function` | `test("Vector3D rotation Y and X math", ()` | L7 | No docstring provided. |
 | `function` | `test("Cube3DPainter instantiates with facelets map", ()` | L14 | No docstring provided. |
 
+### test/cube_turn_animation_test.dart
+
+| Type | Name / Signature | Line | Description |
+| :--- | :--- | :--- | :--- |
+| `function` | `Set<String> _stickers(c.Cube cube, {String? turning})` | L19 | Every sticker as "position normal color", posed as [turning] starts |
+| `function` | `void main()` | L53 | No docstring provided. |
+| `function` | `test('every turn animation starts from the colors shown before the move', ()` | L54 | No docstring provided. |
+| `function` | `test('the default view shows the top, front and right faces', ()` | L69 | No docstring provided. |
+
 ### test/cuber_test.dart
 
 | Type | Name / Signature | Line | Description |
 | :--- | :--- | :--- | :--- |
 | `function` | `void main()` | L5 | No docstring provided. |
 | `function` | `test("Check move simulation against cuber", ()` | L6 | No docstring provided. |
+
+### test/custom_center_scheme_test.dart
+
+| Type | Name / Signature | Line | Description |
+| :--- | :--- | :--- | :--- |
+| `function` | `void main()` | L37 | No docstring provided. |
+| `function` | `test('scan with ${up.name} on top and ${front.name} in front', () async` | L45 | No docstring provided. |
 
 ### test/digital_twin_test.dart
 
@@ -729,6 +909,13 @@
 | `function` | `test("DynamicFaceOrientor rotates 3x3 matrix 180 degrees", ()` | L33 | No docstring provided. |
 | `function` | `test("DynamicFaceOrientor automatically aligns facelet matrix to expectedUpCenter", ()` | L46 | No docstring provided. |
 
+### test/first_run_test.dart
+
+| Type | Name / Signature | Line | Description |
+| :--- | :--- | :--- | :--- |
+| `function` | `void main()` | L5 | No docstring provided. |
+| `function` | `test('a flag is unset on a new install and stays set once saved', () async` | L6 | No docstring provided. |
+
 ### test/hsv_color_segmenter_test.dart
 
 | Type | Name / Signature | Line | Description |
@@ -764,6 +951,13 @@
 | `function` | `test("B move applies 90 degree clockwise rotation to B face and adjacent layers", ()` | L147 | ── B move ───────────────────────────────────────────────────────────── |
 | `function` | `test("B' move reverses B move", ()` | L164 | No docstring provided. |
 
+### test/learn_solve_screen_test.dart
+
+| Type | Name / Signature | Line | Description |
+| :--- | :--- | :--- | :--- |
+| `function` | `void main()` | L7 | No docstring provided. |
+| `function` | `testWidgets('the lesson starts at stage 1 and steps through turns', (tester) async` | L8 | No docstring provided. |
+
 ### test/manual_color_editor_test.dart
 
 | Type | Name / Signature | Line | Description |
@@ -792,6 +986,19 @@
 | :--- | :--- | :--- | :--- |
 | `function` | `void main()` | L12 | No docstring provided. |
 | `function` | `test("Test single corner twists on baseline state to find solution", () async` | L13 | No docstring provided. |
+
+### test/poor_lighting_scan_test.dart
+
+| Type | Name / Signature | Line | Description |
+| :--- | :--- | :--- | :--- |
+| `function` | `CameraImage _frame({required int luma, int glareEvery = 0})` | L30 | A grey frame with optional pure-white glare pixels scattered over it |
+| `function` | `void main()` | L50 | No docstring provided. |
+| `function` | `test('dim light does not change which color a sticker reads as', ()` | L51 | No docstring provided. |
+| `function` | `test('glare pixels do not shift a reading', ()` | L58 | No docstring provided. |
+| `function` | `test('one bad frame is outvoted by the others', ()` | L64 | No docstring provided. |
+| `function` | `test('sampled cells are the cells drawn on screen', ()` | L72 | No docstring provided. |
+| `function` | `test('the six centers correct a warm dim light after the last face', () async` | L85 | No docstring provided. |
+| `function` | `test('a wrong center reading is locked to the face without a warning', () async` | L120 | No docstring provided. |
 
 ### test/saved_scramble_database_test.dart
 

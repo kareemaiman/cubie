@@ -5,6 +5,7 @@ import '../../data/database/database_helper.dart';
 import '../../domain/models/cube_color.dart';
 import '../state/scanner_provider.dart';
 import 'color_calibration_screen.dart';
+import '../../core/theme/app_theme.dart';
 
 /// Settings and Customization Screen
 class SettingsScreen extends StatefulWidget {
@@ -19,7 +20,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
   List<Map<String, dynamic>> _profiles = [];
   String? _activeProfileId;
   bool _isLoading = true;
-  bool _defaultTorch = true;
   String _animationSpeed = "Normal";
 
   @override
@@ -71,7 +71,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF1E1E2C),
+        backgroundColor: AppTheme.surface,
         title: const Text('Clear Custom Scrambles?', style: TextStyle(color: Colors.white)),
         content: const Text(
           'This will delete all saved user scrambles from SQLite. Built-in presets will remain.',
@@ -102,21 +102,20 @@ class _SettingsScreenState extends State<SettingsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF12121D),
+      backgroundColor: AppTheme.background,
       appBar: AppBar(
         toolbarHeight: 68,
         elevation: 2,
         title: const Text('Settings & Preferences', style: TextStyle(fontWeight: FontWeight.bold)),
-        backgroundColor: const Color(0xFF1E1E2C),
       ),
       body: _isLoading
-          ? const Center(child: CircularProgressIndicator(color: Color(0xFF6C63FF)))
+          ? const Center(child: CircularProgressIndicator(color: AppTheme.accent))
           : ListView(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
               children: [
                 _buildSectionTitle('COLOR CALIBRATION PROFILES'),
                 Card(
-                  color: const Color(0xFF1E1E2C),
+                  color: AppTheme.surface,
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                   child: Column(
                     children: [
@@ -127,7 +126,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         return RadioListTile<String>(
                           value: id,
                           groupValue: _activeProfileId,
-                          activeColor: const Color(0xFF6C63FF),
+                          activeColor: AppTheme.accent,
                           title: Text(name, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600)),
                           subtitle: Text(
                             isActive ? 'Currently active profile' : 'Tap to activate',
@@ -140,7 +139,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       }).toList(),
                       const Divider(color: Colors.white10),
                       ListTile(
-                        leading: const Icon(Icons.add_circle_outline_rounded, color: Color(0xFF6C63FF)),
+                        leading: const Icon(Icons.add_circle_outline_rounded, color: AppTheme.accent),
                         title: const Text('Create New Calibration Profile', style: TextStyle(color: Colors.white)),
                         trailing: const Icon(Icons.arrow_forward_ios_rounded, color: Colors.white38, size: 14),
                         onTap: () async {
@@ -154,26 +153,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ),
                 ),
                 const SizedBox(height: 18),
-                _buildSectionTitle('CAMERA & VISION DEFAULTS'),
-                Card(
-                  color: const Color(0xFF1E1E2C),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                  child: Column(
-                    children: [
-                      SwitchListTile(
-                        value: _defaultTorch,
-                        activeColor: const Color(0xFF6C63FF),
-                        title: const Text('Flashlight on Startup', style: TextStyle(color: Colors.white)),
-                        subtitle: const Text('Provides uniform lighting for camera color detection', style: TextStyle(color: Colors.white38, fontSize: 12)),
-                        onChanged: (val) => setState(() => _defaultTorch = val),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 18),
                 _buildSectionTitle('SOLVER & 3D ANIMATION'),
                 Card(
-                  color: const Color(0xFF1E1E2C),
+                  color: AppTheme.surface,
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                   child: Column(
                     children: [
@@ -182,7 +164,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         subtitle: Text(_animationSpeed, style: const TextStyle(color: Colors.cyanAccent, fontSize: 12)),
                         trailing: DropdownButton<String>(
                           value: _animationSpeed,
-                          dropdownColor: const Color(0xFF1E1E2C),
+                          dropdownColor: AppTheme.surface,
                           style: const TextStyle(color: Colors.white),
                           underline: const SizedBox(),
                           items: const [
@@ -201,7 +183,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 const SizedBox(height: 18),
                 _buildSectionTitle('DATABASE & DATA MANAGEMENT'),
                 Card(
-                  color: const Color(0xFF1E1E2C),
+                  color: AppTheme.surface,
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                   child: Column(
                     children: [
@@ -217,7 +199,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 const SizedBox(height: 24),
                 const Center(
                   child: Text(
-                    'Cubie Solver v0.3.0 • Two-Phase Kociemba Engine',
+                    'Cubie Solver v1.1.0 • Two-Phase Kociemba Engine',
                     style: TextStyle(color: Colors.white24, fontSize: 12),
                   ),
                 ),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../domain/models/cube_algorithm.dart';
 import '../screens/algorithm_visualizer_screen.dart';
+import '../../core/theme/app_theme.dart';
 
 /// Card widget presenting a single [CubeAlgorithm] with metadata badges,
 /// move notation tags, and a direct "Visualize 3D" launch trigger.
@@ -17,7 +18,7 @@ class AlgorithmCardWidget extends StatelessWidget {
       case AlgorithmLevel.beginner:
         return const Color(0xFF00E676); // Vibrant Green
       case AlgorithmLevel.intermediate:
-        return const Color(0xFFFFB300); // Amber
+        return AppTheme.accent; // Amber
       case AlgorithmLevel.advanced:
         return const Color(0xFFE040FB); // Neon Purple / Pink
     }
@@ -41,7 +42,7 @@ class AlgorithmCardWidget extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
       decoration: BoxDecoration(
-        color: const Color(0xFF1E1E2C),
+        color: AppTheme.surface,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: Colors.white12, width: 1),
         boxShadow: [
@@ -127,14 +128,14 @@ class AlgorithmCardWidget extends StatelessWidget {
                 return Container(
                   padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF28283E),
+                    color: AppTheme.surfaceHigh,
                     borderRadius: BorderRadius.circular(5),
                     border: Border.all(color: Colors.white24),
                   ),
                   child: Text(
                     move,
                     style: const TextStyle(
-                      color: Colors.amberAccent,
+                      color: AppTheme.accent,
                       fontSize: 13,
                       fontWeight: FontWeight.w800,
                       fontFamily: 'monospace',
@@ -164,7 +165,7 @@ class AlgorithmCardWidget extends StatelessWidget {
               height: 38,
               child: ElevatedButton.icon(
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF6C63FF),
+                  backgroundColor: AppTheme.accent,
                   foregroundColor: Colors.white,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(10),

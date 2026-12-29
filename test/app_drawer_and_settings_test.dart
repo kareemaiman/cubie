@@ -54,7 +54,7 @@ void main() {
       expect(find.text('Settings'), findsOneWidget);
     });
 
-    testWidgets('SettingsScreen displays color profiles, flashlight toggle, and animation speed', (tester) async {
+    testWidgets('SettingsScreen displays color profiles and animation speed', (tester) async {
       tester.view.physicalSize = const Size(1080, 2400);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(() => tester.view.resetPhysicalSize());
@@ -82,15 +82,9 @@ void main() {
       expect(find.text('Settings & Preferences'), findsOneWidget);
       expect(find.text('COLOR CALIBRATION PROFILES'), findsOneWidget);
       expect(find.text('Default Cube Profile'), findsOneWidget);
-      expect(find.text('Flashlight on Startup'), findsOneWidget);
+      expect(find.text('Flashlight on Startup'), findsNothing);
       expect(find.text('Slice Turn Animation Speed'), findsOneWidget);
       expect(find.text('Clear Custom Saved Scrambles'), findsOneWidget);
-
-      // Toggle flashlight switch
-      final switchFinder = find.byType(Switch);
-      expect(switchFinder, findsOneWidget);
-      await tester.tap(switchFinder);
-      await tester.pumpAndSettle();
 
       // Tap Clear Custom Saved Scrambles and verify confirmation dialog
       await tester.tap(find.text('Clear Custom Saved Scrambles'));

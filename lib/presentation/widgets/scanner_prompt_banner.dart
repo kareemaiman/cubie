@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../core/theme/app_theme.dart';
 import '../../domain/models/cube_color.dart';
 
 /// Presentation banner widget displaying orientation instructions and adjacent center references for the target scanning face.
@@ -15,88 +16,100 @@ class ScannerPromptBanner extends StatelessWidget {
   /// Reference top center color for physical alignment.
   final CubeColor topCenterColor;
 
+  /// Scan order, and which of those faces are already captured.
+  final List<CubeColor> steps;
+  final Set<CubeColor> scannedColors;
+
   const ScannerPromptBanner({
     Key? key,
     required this.targetColor,
     required this.adjacents,
     required this.directionLabel,
     required this.topCenterColor,
+    this.steps = const [],
+    this.scannedColors = const {},
     Function(String, CubeColor)? onDirectionChanged, // Deprecated parameter kept for compatibility
   }) : super(key: key);
 
-  String _getOrientationPrompt(CubeColor target) {
-    final dirUpper = directionLabel.toUpperCase();
-    final topUpper = topCenterColor.name.toUpperCase();
-    switch (target) {
-      case CubeColor.white:
-        return "1. WHITE FACE ($dirUpper)\n• Hold WHITE center facing camera\n• Keep $topUpper face pointing UP";
-      case CubeColor.yellow:
-        return "4. YELLOW FACE ($dirUpper)\n• Rotate to show YELLOW center facing camera\n• Keep $topUpper face on TOP";
-      default:
-        final stepNum = target == CubeColor.white ? 1 :
-                        target == CubeColor.red ? 2 :
-                        target == CubeColor.green ? 3 :
-                        target == CubeColor.yellow ? 4 :
-                        target == CubeColor.orange ? 5 : 6;
-        return "$stepNum. ${target.name.toUpperCase()} FACE ($dirUpper)\n• Rotate to show ${target.name.toUpperCase()} center facing camera\n• Keep WHITE face on TOP";
-    }
+  String get _instruction {
+    final name = targetColor.name.toUpperCase();
+    final up = targetColor == CubeColor.white || targetColor == CubeColor.yellow
+        ? topCenterColor.name.toUpperCase()
+        : 'WHITE';
+    return 'Show the $name center, with $up on top';
   }
+
+  static Color _inkOn(CubeColor color) =>
+      color == CubeColor.white || color == CubeColor.yellow ? Colors.black : Colors.white;
 
   @override
   Widget build(BuildContext context) {
+    final color = Color(targetColor.hexValue);
     return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 16),
-      padding: const EdgeInsets.all(12),
+      margin: const EdgeInsets.fromLTRB(12, 0, 12, 0),
+      padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: Color(targetColor.hexValue).withOpacity(0.2),
-        border: Border.all(color: Color(targetColor.hexValue), width: 2),
-        borderRadius: BorderRadius.circular(12),
+        color: AppTheme.surface,
+        borderRadius: BorderRadius.circular(20),
       ),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          if (steps.isNotEmpty) ...[
+            Row(
+              children: [
+                for (final face in steps)
+                  Expanded(
+                    child: Container(
+                      height: 5,
+                      margin: const EdgeInsets.symmetric(horizontal: 2),
+                      decoration: BoxDecoration(
+                        color: scannedColors.contains(face) || face == targetColor
+                            ? Color(face.hexValue).withValues(alpha: face == targetColor ? 1 : 0.55)
+                            : AppTheme.outline,
+                        borderRadius: BorderRadius.circular(3),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 12),
+          ],
           Row(
             children: [
               Container(
-                width: 28,
-                height: 28,
-                decoration: BoxDecoration(
-                  color: Color(targetColor.hexValue),
-                  shape: BoxShape.circle,
-                  border: Border.all(color: Colors.white, width: 1.5),
-                ),
-                child: Center(
-                  child: Text(
-                    targetColor.notation,
-                    style: TextStyle(
-                      color: targetColor == CubeColor.white || targetColor == CubeColor.yellow ? Colors.black : Colors.white,
-                      fontWeight: FontWeight.bold,
-                      fontSize: 12,
-                    ),
-                  ),
+                width: 40,
+                height: 40,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(10)),
+                child: Text(
+                  targetColor.notation,
+                  style: TextStyle(color: _inkOn(targetColor), fontWeight: FontWeight.w800, fontSize: 16),
                 ),
               ),
-              const SizedBox(width: 10),
+              const SizedBox(width: 12),
               Expanded(
-                child: Text(
-                  _getOrientationPrompt(targetColor),
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 13,
-                    fontWeight: FontWeight.bold,
-                  ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      '${targetColor.name.toUpperCase()} FACE · ${directionLabel.toUpperCase()}',
+                      style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w800),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(_instruction, style: const TextStyle(color: Colors.white70, fontSize: 12.5)),
+                  ],
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 12),
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceAround,
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              _buildDirectionBadge("TOP", adjacents[0]),
-              _buildDirectionBadge("RIGHT", adjacents[1]),
-              _buildDirectionBadge("BOTTOM", adjacents[2]),
-              _buildDirectionBadge("LEFT", adjacents[3]),
+              _buildNeighbour('Top', adjacents[0]),
+              _buildNeighbour('Right', adjacents[1]),
+              _buildNeighbour('Bottom', adjacents[2]),
+              _buildNeighbour('Left', adjacents[3]),
             ],
           ),
         ],
@@ -104,27 +117,20 @@ class ScannerPromptBanner extends StatelessWidget {
     );
   }
 
-  Widget _buildDirectionBadge(String label, CubeColor centerColor) {
-    return Column(
+  Widget _buildNeighbour(String label, CubeColor centerColor) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
       children: [
-        Text(label, style: const TextStyle(color: Colors.white54, fontSize: 10, fontWeight: FontWeight.bold)),
-        const SizedBox(height: 3),
         Container(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+          width: 12,
+          height: 12,
           decoration: BoxDecoration(
             color: Color(centerColor.hexValue),
-            borderRadius: BorderRadius.circular(6),
-            border: Border.all(color: Colors.white60, width: 1.2),
-          ),
-          child: Text(
-            centerColor.name.toUpperCase(),
-            style: TextStyle(
-              color: centerColor == CubeColor.white || centerColor == CubeColor.yellow ? Colors.black : Colors.white,
-              fontSize: 9,
-              fontWeight: FontWeight.w800,
-            ),
+            borderRadius: BorderRadius.circular(3),
           ),
         ),
+        const SizedBox(width: 5),
+        Text(label, style: const TextStyle(color: Colors.white60, fontSize: 11.5)),
       ],
     );
   }

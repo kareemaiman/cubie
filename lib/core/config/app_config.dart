@@ -9,16 +9,12 @@ class AppConfig {
   /// Default fallback configuration
   static final Map<String, dynamic> _defaults = {
     "app_name": "Cubie",
-    "version": "0.1.0",
+    "version": "1.1.0",
     "max_solver_moves": 30,
     "max_pathfinding_steps": 300000,
     "solver_timeout_ms": 2000,
     "vision_fps_cap": 15,
-    "contrast_multiplier": 1.35,
-    "grid_norm_start": 0.25,
-    "grid_norm_size": 0.50,
-    "default_lighting_preset": "standard_room",
-    "enable_tflite_fallback": true
+    "default_lighting_preset": "standard_room"
   };
 
   /// Load configuration from asset JSON or fallback defaults

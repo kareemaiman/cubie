@@ -2,10 +2,12 @@ import 'package:flutter/material.dart';
 import '../screens/algorithm_library_screen.dart';
 import '../screens/center_setup_screen.dart';
 import '../screens/color_calibration_screen.dart';
+import '../screens/learn_solve_screen.dart';
 import '../screens/manual_input_screen.dart';
 import '../screens/onboarding_tutorial_screen.dart';
 import '../screens/settings_screen.dart';
 import 'saved_scrambles_modal.dart';
+import '../../core/theme/app_theme.dart';
 
 /// Navigation Drawer organizing application features and tools
 class AppDrawer extends StatelessWidget {
@@ -28,7 +30,7 @@ class AppDrawer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Drawer(
-      backgroundColor: const Color(0xFF12121D),
+      backgroundColor: AppTheme.background,
       child: ListView(
         padding: EdgeInsets.zero,
         children: [
@@ -50,7 +52,7 @@ class AppDrawer extends StatelessWidget {
           ),
           _buildTile(
             icon: Icons.tune_rounded,
-            color: Colors.amberAccent,
+            color: AppTheme.accent,
             title: 'Configure Cube Centers',
             subtitle: 'Set custom physical color scheme',
             onTap: () => _navigate(context, const CenterSetupScreen()),
@@ -70,8 +72,15 @@ class AppDrawer extends StatelessWidget {
           const Divider(color: Colors.white10, height: 24),
           _buildSectionHeader('LEARNING & ALGORITHMS'),
           _buildTile(
+            icon: Icons.school_rounded,
+            color: AppTheme.success,
+            title: 'Learn to Solve',
+            subtitle: 'Your cube, stage by stage',
+            onTap: () => _navigate(context, const LearnSolveScreen()),
+          ),
+          _buildTile(
             icon: Icons.menu_book_rounded,
-            color: const Color(0xFF6C63FF),
+            color: AppTheme.accent,
             title: 'Algorithm Library',
             subtitle: '3-tier CFOP & interactive 3D visualizer',
             onTap: () => _navigate(context, const AlgorithmLibraryScreen()),
@@ -101,19 +110,13 @@ class AppDrawer extends StatelessWidget {
   Widget _buildHeader() {
     return Container(
       padding: const EdgeInsets.fromLTRB(20, 48, 20, 20),
-      decoration: const BoxDecoration(
-        gradient: LinearGradient(
-          colors: [Color(0xFF6C63FF), Color(0xFF3F3D56)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-      ),
+      color: AppTheme.surface,
       child: const Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Icon(Icons.view_in_ar_rounded, color: Colors.white, size: 28),
+              Image(image: AssetImage('assets/images/logo.png'), width: 44, height: 44),
               SizedBox(width: 10),
               Expanded(
                 child: Text(

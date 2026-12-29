@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../domain/models/cube_color.dart';
 import '../../domain/models/cube_digital_twin.dart';
 import '../../domain/models/cubie.dart';
+import '../../core/theme/app_theme.dart';
 
 /// 3D Vector for perspective projection math and 3-axis rotation
 class Vector3D {
@@ -80,8 +81,8 @@ class Cube3DPainter extends CustomPainter {
     const halfCubie = cubieSize / 2.0;
     const inset = 3.0; // Inset border for sticker over black cubie plastic body
 
-    // Build the 26-cubie Digital Twin from scanned matrix
-    final digitalTwin = CubeDigitalTwin.fromScannedFaces(scannedFaces, colorMap: colorMap);
+    // Faces and stickers use standard colors; colorMap only changes the paint
+    final digitalTwin = CubeDigitalTwin.fromScannedFaces(scannedFaces);
     final faceList = <_CubieFace3D>[];
 
     // Standard 6 face normals
@@ -156,22 +157,22 @@ class Cube3DPainter extends CustomPainter {
 
         // Apply physical slice turning animation if this cubie is on the active turning slice
         if (activeMove != null && turnProgress < 1.0) {
-          final animAngle = _calculateSliceAngle(cubie.position, activeMove!);
+          final animAngle = startAngle(cubie.position, activeMove!);
           if (animAngle != 0.0) {
             final currentAngle = animAngle * (1.0 - turnProgress);
-            rawCorners = rawCorners.map((c) => _rotateVectorBySlice(c, activeMove!, currentAngle)).toList();
-            vecNorm = _rotateVectorBySlice(vecNorm, activeMove!, currentAngle);
-            rawFaceCenter = _rotateVectorBySlice(rawFaceCenter, activeMove!, currentAngle);
+            rawCorners = rawCorners.map((c) => turn(c, activeMove!, currentAngle)).toList();
+            vecNorm = turn(vecNorm, activeMove!, currentAngle);
+            rawFaceCenter = turn(rawFaceCenter, activeMove!, currentAngle);
           }
         }
 
         // Camera perspective rotation
-        final rotNorm = vecNorm.rotateY(yaw).rotateX(pitch);
+        final rotNorm = toCamera(vecNorm, yaw, pitch);
 
         // Only draw faces facing towards the camera (Painter's algorithm)
         if (rotNorm.z < -0.05) {
-          final projCorners = rawCorners.map((c) => c.rotateY(yaw).rotateX(pitch)).toList();
-          final projCenter = rawFaceCenter.rotateY(yaw).rotateX(pitch);
+          final projCorners = rawCorners.map((c) => toCamera(c, yaw, pitch)).toList();
+          final projCenter = toCamera(rawFaceCenter, yaw, pitch);
 
           final stickerColor = cubie.stickers[norm];
           faceList.add(_CubieFace3D(
@@ -231,7 +232,7 @@ class Cube3DPainter extends CustomPainter {
         }
         stickerPath.close();
 
-        final colorVal = face.stickerColor!.hexValue;
+        final colorVal = (colorMap?[face.stickerColor] ?? face.stickerColor!).hexValue;
         final stickerPaint = Paint()
           ..color = Color(colorVal)
           ..style = PaintingStyle.fill;
@@ -241,7 +242,7 @@ class Cube3DPainter extends CustomPainter {
         // Highlight active face with glowing border
         if (activeMove != null && _isFaceAffectedByMove(face.normal, activeMove!)) {
           final highlightPaint = Paint()
-            ..color = Colors.amberAccent.withOpacity(0.4)
+            ..color = AppTheme.accent.withOpacity(0.4)
             ..strokeWidth = 1.5
             ..style = PaintingStyle.stroke;
           canvas.drawPath(stickerPath, highlightPaint);
@@ -250,38 +251,39 @@ class Cube3DPainter extends CustomPainter {
     }
   }
 
-  double _calculateSliceAngle(Vector3i pos, String move) {
-    final face = move[0];
-    final isDouble = move.contains('2');
-    final isPrime = move.contains("'");
-    final multiplier = isDouble ? 2.0 : (isPrime ? 1.0 : -1.0);
+  /// Model space has +z at the front face, the camera looks along +z, so depth
+  /// is flipped first. Without this the cube is drawn as its mirror image.
+  static Vector3D toCamera(Vector3D v, double yaw, double pitch) =>
+      Vector3D(v.x, v.y, -v.z).rotateY(yaw).rotateX(pitch);
 
-    switch (face) {
-      case 'R': if (pos.x == 1) return multiplier * (math.pi / 2); break;
-      case 'L': if (pos.x == -1) return -multiplier * (math.pi / 2); break;
-      case 'U': if (pos.y == -1) return multiplier * (math.pi / 2); break;
-      case 'D': if (pos.y == 1) return -multiplier * (math.pi / 2); break;
-      case 'F': if (pos.z == 1) return multiplier * (math.pi / 2); break;
-      case 'B': if (pos.z == -1) return -multiplier * (math.pi / 2); break;
-    }
-    return 0.0;
+  /// Angle that takes a piece of [move]'s layer from where the finished turn
+  /// left it back to where it started. The animation runs it down to zero.
+  static double startAngle(Vector3i pos, String move) {
+    // Angle of one clockwise quarter turn, seen from the turning face.
+    // x is right, y is down, z is front.
+    const quarter = math.pi / 2;
+    final (bool onLayer, double clockwise) = switch (move[0]) {
+      'R' => (pos.x == 1, quarter),
+      'L' => (pos.x == -1, -quarter),
+      'U' => (pos.y == -1, -quarter),
+      'D' => (pos.y == 1, quarter),
+      'F' => (pos.z == 1, quarter),
+      'B' => (pos.z == -1, -quarter),
+      _ => (false, 0.0),
+    };
+    if (!onLayer) return 0.0;
+    if (move.contains('2')) return -2 * clockwise;
+    return move.contains("'") ? clockwise : -clockwise;
   }
 
-  Vector3D _rotateVectorBySlice(Vector3D v, String move, double angle) {
-    final face = move[0];
-    switch (face) {
-      case 'R':
-      case 'L':
-        return v.rotateX(angle);
-      case 'U':
-      case 'D':
-        return v.rotateY(angle);
-      case 'F':
-      case 'B':
-        return v.rotateZ(angle);
-      default:
-        return v;
-    }
+  /// Rotates [v] about the axis of [move]'s face.
+  static Vector3D turn(Vector3D v, String move, double angle) {
+    return switch (move[0]) {
+      'R' || 'L' => v.rotateX(angle),
+      'U' || 'D' => v.rotateY(angle),
+      'F' || 'B' => v.rotateZ(angle),
+      _ => v,
+    };
   }
 
   bool _isFaceAffectedByMove(Vector3D normal, String move) {

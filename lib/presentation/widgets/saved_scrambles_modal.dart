@@ -4,6 +4,7 @@ import '../../data/database/database_helper.dart';
 import '../../domain/models/cube_color.dart';
 import '../../domain/models/saved_scramble.dart';
 import '../state/scanner_provider.dart';
+import '../../core/theme/app_theme.dart';
 
 /// Modal dialog for Saving, Loading, and Managing persistent SQLite Cube States & Presets
 class SavedScramblesModal extends StatefulWidget {
@@ -23,6 +24,15 @@ class SavedScramblesModal extends StatefulWidget {
 }
 
 class _SavedScramblesModalState extends State<SavedScramblesModal> {
+  static const _singmasterFaceOrder = [
+    CubeColor.white, // U
+    CubeColor.red, // R
+    CubeColor.green, // F
+    CubeColor.yellow, // D
+    CubeColor.orange, // L
+    CubeColor.blue, // B
+  ];
+
   final DatabaseHelper _dbHelper = DatabaseHelper();
   List<SavedScramble> _scrambles = [];
   bool _isLoading = true;
@@ -70,7 +80,10 @@ class _SavedScramblesModalState extends State<SavedScramblesModal> {
       createdAt: DateTime.now(),
       scannedFaces: faces,
       centerScheme: centers,
-      singmasterString: scanner.fromStandardBoy.toString(),
+      singmasterString: [
+        for (final face in _singmasterFaceOrder)
+          ...scanner.getStandardBoyScannedFaces()[face]!,
+      ].map((color) => color.notation).join(),
       isPreset: false,
     );
 
@@ -90,6 +103,9 @@ class _SavedScramblesModalState extends State<SavedScramblesModal> {
   }
 
   void _loadIntoScanner(SavedScramble scramble, ScannerProvider scanner) {
+    // Drop camera readings from any scan in progress
+    scanner.resetScan();
+
     // 1. Set Center Scheme
     scanner.setCenterScheme(
       up: scramble.centerScheme['U'] ?? CubeColor.white,
@@ -110,7 +126,7 @@ class _SavedScramblesModalState extends State<SavedScramblesModal> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text("Loaded '${scramble.name}' into active cube!"),
-        backgroundColor: const Color(0xFF6C63FF),
+        backgroundColor: AppTheme.accent,
       ),
     );
   }
@@ -127,7 +143,7 @@ class _SavedScramblesModalState extends State<SavedScramblesModal> {
     return Container(
       height: MediaQuery.of(context).size.height * 0.75,
       decoration: const BoxDecoration(
-        color: Color(0xFF1E1E2C),
+        color: AppTheme.surface,
         borderRadius: BorderRadius.only(
           topLeft: Radius.circular(24),
           topRight: Radius.circular(24),
@@ -173,7 +189,7 @@ class _SavedScramblesModalState extends State<SavedScramblesModal> {
                       hintText: "Save current cube name (e.g. Scramble #1)...",
                       hintStyle: const TextStyle(color: Colors.white38, fontSize: 12),
                       filled: true,
-                      fillColor: const Color(0xFF28283E),
+                      fillColor: AppTheme.surfaceHigh,
                       contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(10),
@@ -201,7 +217,7 @@ class _SavedScramblesModalState extends State<SavedScramblesModal> {
           // Scrambles & Presets List
           Expanded(
             child: _isLoading
-                ? const Center(child: CircularProgressIndicator(color: Color(0xFF6C63FF)))
+                ? const Center(child: CircularProgressIndicator(color: AppTheme.accent))
                 : ListView.builder(
                     padding: const EdgeInsets.all(12),
                     itemCount: _scrambles.length,
@@ -210,18 +226,18 @@ class _SavedScramblesModalState extends State<SavedScramblesModal> {
                       return Container(
                         margin: const EdgeInsets.only(bottom: 8),
                         decoration: BoxDecoration(
-                          color: const Color(0xFF28283E),
+                          color: AppTheme.surfaceHigh,
                           borderRadius: BorderRadius.circular(12),
                           border: Border.all(
-                            color: item.isPreset ? Colors.amberAccent.withOpacity(0.4) : Colors.white12,
+                            color: item.isPreset ? AppTheme.accent.withOpacity(0.4) : Colors.white12,
                           ),
                         ),
                         child: ListTile(
                           leading: CircleAvatar(
-                            backgroundColor: item.isPreset ? Colors.amberAccent.withOpacity(0.2) : const Color(0xFF6C63FF).withOpacity(0.2),
+                            backgroundColor: item.isPreset ? AppTheme.accent.withOpacity(0.2) : AppTheme.accent.withOpacity(0.2),
                             child: Icon(
                               item.isPreset ? Icons.auto_awesome_rounded : Icons.view_in_ar_rounded,
-                              color: item.isPreset ? Colors.amberAccent : Colors.cyanAccent,
+                              color: item.isPreset ? AppTheme.accent : Colors.cyanAccent,
                               size: 20,
                             ),
                           ),
@@ -237,12 +253,12 @@ class _SavedScramblesModalState extends State<SavedScramblesModal> {
                                 Container(
                                   padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                                   decoration: BoxDecoration(
-                                    color: Colors.amber.withOpacity(0.2),
+                                    color: AppTheme.accent.withOpacity(0.2),
                                     borderRadius: BorderRadius.circular(4),
                                   ),
                                   child: const Text(
                                     "PRESET",
-                                    style: TextStyle(color: Colors.amberAccent, fontSize: 9, fontWeight: FontWeight.w900),
+                                    style: TextStyle(color: AppTheme.accent, fontSize: 9, fontWeight: FontWeight.w900),
                                   ),
                                 ),
                             ],

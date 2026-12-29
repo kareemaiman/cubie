@@ -4,7 +4,9 @@ import 'package:provider/provider.dart';
 import '../../domain/models/cube_algorithm.dart';
 import '../../domain/models/cube_color.dart';
 import '../state/scanner_provider.dart';
+import '../widgets/algorithm_guide.dart';
 import '../widgets/cube_3d_view.dart';
+import '../../core/theme/app_theme.dart';
 
 /// Full-Screen Interactive 3D Algorithm Visualizer and Step-by-Step Player
 /// Supports switching between Target Case Setup and Active Scrambled Cube
@@ -93,27 +95,21 @@ class _AlgorithmVisualizerScreenState extends State<AlgorithmVisualizerScreen> {
 
   String _getMoveExplanation(String move) {
     if (move.isEmpty) return "Initial State (Pre-Algorithm)";
-    final face = move[0];
-    final isDouble = move.contains('2');
-    final isPrime = move.contains("'");
-
-    String faceName = "Face";
-    switch (face) {
-      case 'U': faceName = "Up (White)"; break;
-      case 'D': faceName = "Down (Yellow)"; break;
-      case 'F': faceName = "Front (Green)"; break;
-      case 'B': faceName = "Back (Blue)"; break;
-      case 'R': faceName = "Right (Red)"; break;
-      case 'L': faceName = "Left (Orange)"; break;
-    }
-
-    if (isDouble) {
-      return "Rotate $faceName face 180° (Half Turn)";
-    } else if (isPrime) {
-      return "Rotate $faceName face 90° Counter-Clockwise (Prime)";
-    } else {
-      return "Rotate $faceName face 90° Clockwise";
-    }
+    final colors = Provider.of<ScannerProvider>(context, listen: false).fromStandardBoy;
+    const sides = {
+      'U': ('Up', CubeColor.white),
+      'D': ('Down', CubeColor.yellow),
+      'F': ('Front', CubeColor.green),
+      'B': ('Back', CubeColor.blue),
+      'R': ('Right', CubeColor.red),
+      'L': ('Left', CubeColor.orange),
+    };
+    final (side, standard) = sides[move[0]]!;
+    final color = (colors[standard] ?? standard).name;
+    final face = '$side (${color[0].toUpperCase()}${color.substring(1)})';
+    if (move.contains('2')) return "Rotate $face face 180° (Half Turn)";
+    if (move.contains("'")) return "Rotate $face face 90° Counter-Clockwise (Prime)";
+    return "Rotate $face face 90° Clockwise";
   }
 
   @override
@@ -127,7 +123,7 @@ class _AlgorithmVisualizerScreenState extends State<AlgorithmVisualizerScreen> {
     final isDone = _currentMoveIndex == widget.algorithm.moves.length - 1;
 
     return Scaffold(
-      backgroundColor: const Color(0xFF12121D),
+      backgroundColor: AppTheme.background,
       appBar: AppBar(
         toolbarHeight: 68,
         elevation: 2,
@@ -136,18 +132,17 @@ class _AlgorithmVisualizerScreenState extends State<AlgorithmVisualizerScreen> {
           overflow: TextOverflow.ellipsis,
           style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
         ),
-        backgroundColor: const Color(0xFF1E1E2C),
         actions: [
           IconButton(
             icon: Icon(
               _loopPlayback ? Icons.repeat_one_rounded : Icons.repeat_rounded,
-              color: _loopPlayback ? Colors.amberAccent : Colors.white60,
+              color: _loopPlayback ? AppTheme.accent : Colors.white60,
             ),
             tooltip: "Toggle Loop Playback",
             onPressed: () => setState(() => _loopPlayback = !_loopPlayback),
           ),
           IconButton(
-            icon: const Icon(Icons.refresh_rounded, color: Colors.cyanAccent),
+            icon: const Icon(Icons.refresh_rounded, color: AppTheme.accent),
             tooltip: "Reset Algorithm",
             onPressed: _reset,
           ),
@@ -161,7 +156,7 @@ class _AlgorithmVisualizerScreenState extends State<AlgorithmVisualizerScreen> {
               // Cube Mode Selector: Target Setup Case vs Active Scrambled Cube
               Container(
                 decoration: BoxDecoration(
-                  color: const Color(0xFF1E1E2C),
+                  color: AppTheme.surface,
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(color: Colors.white12),
                 ),
@@ -176,7 +171,7 @@ class _AlgorithmVisualizerScreenState extends State<AlgorithmVisualizerScreen> {
                         child: Container(
                           padding: const EdgeInsets.symmetric(vertical: 8),
                           decoration: BoxDecoration(
-                            color: !_useActiveScrambledCube ? const Color(0xFF6C63FF) : Colors.transparent,
+                            color: !_useActiveScrambledCube ? AppTheme.accent : Colors.transparent,
                             borderRadius: BorderRadius.circular(10),
                           ),
                           child: const Center(
@@ -231,6 +226,7 @@ class _AlgorithmVisualizerScreenState extends State<AlgorithmVisualizerScreen> {
                   children: [
                     Cube3DView(
                       scannedFaces: activeFaces,
+                      colorMap: scanner.fromStandardBoy,
                       moves: widget.algorithm.moves,
                       currentMoveIndex: _currentMoveIndex,
                       size: 230,
@@ -250,10 +246,10 @@ class _AlgorithmVisualizerScreenState extends State<AlgorithmVisualizerScreen> {
                 width: double.infinity,
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF1E1E2C),
+                  color: AppTheme.surface,
                   borderRadius: BorderRadius.circular(14),
                   border: Border.all(
-                    color: isDone ? const Color(0xFF00E676) : const Color(0xFF6C63FF).withOpacity(0.5),
+                    color: isDone ? const Color(0xFF00E676) : AppTheme.accent.withOpacity(0.5),
                   ),
                 ),
                 child: Row(
@@ -262,14 +258,14 @@ class _AlgorithmVisualizerScreenState extends State<AlgorithmVisualizerScreen> {
                       width: 44,
                       height: 44,
                       decoration: BoxDecoration(
-                        color: isDone ? const Color(0xFF00E676).withOpacity(0.2) : const Color(0xFF6C63FF).withOpacity(0.2),
+                        color: isDone ? const Color(0xFF00E676).withOpacity(0.2) : AppTheme.accent.withOpacity(0.2),
                         borderRadius: BorderRadius.circular(10),
                       ),
                       child: Center(
                         child: Text(
                           isDone ? "✓" : (currentMove.isNotEmpty ? currentMove : "•"),
                           style: TextStyle(
-                            color: isDone ? const Color(0xFF00E676) : Colors.amberAccent,
+                            color: isDone ? const Color(0xFF00E676) : AppTheme.accent,
                             fontSize: 18,
                             fontWeight: FontWeight.bold,
                             fontFamily: 'monospace',
@@ -321,7 +317,7 @@ class _AlgorithmVisualizerScreenState extends State<AlgorithmVisualizerScreen> {
                         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
                         margin: const EdgeInsets.only(right: 6),
                         decoration: BoxDecoration(
-                          color: _currentMoveIndex == -1 ? const Color(0xFF6C63FF) : const Color(0xFF1E1E2C),
+                          color: _currentMoveIndex == -1 ? AppTheme.accent : AppTheme.surface,
                           borderRadius: BorderRadius.circular(8),
                           border: Border.all(color: Colors.white24),
                         ),
@@ -339,11 +335,11 @@ class _AlgorithmVisualizerScreenState extends State<AlgorithmVisualizerScreen> {
                           margin: const EdgeInsets.only(right: 6),
                           decoration: BoxDecoration(
                             color: isCurrent
-                                ? Colors.amberAccent
-                                : (isPassed ? const Color(0xFF2E2E44) : const Color(0xFF1E1E2C)),
+                                ? AppTheme.accent
+                                : (isPassed ? AppTheme.surfaceHigh : AppTheme.surface),
                             borderRadius: BorderRadius.circular(8),
                             border: Border.all(
-                              color: isCurrent ? Colors.white : (isPassed ? Colors.amberAccent.withOpacity(0.3) : Colors.white12),
+                              color: isCurrent ? Colors.white : (isPassed ? AppTheme.accent.withOpacity(0.3) : Colors.white12),
                             ),
                           ),
                           child: Text(
@@ -374,7 +370,7 @@ class _AlgorithmVisualizerScreenState extends State<AlgorithmVisualizerScreen> {
                   const SizedBox(width: 8),
                   ElevatedButton(
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF6C63FF),
+                      backgroundColor: AppTheme.accent,
                       shape: const CircleBorder(),
                       padding: const EdgeInsets.all(14),
                     ),
@@ -402,13 +398,13 @@ class _AlgorithmVisualizerScreenState extends State<AlgorithmVisualizerScreen> {
                     child: Container(
                       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF1E1E2C),
+                        color: AppTheme.surface,
                         borderRadius: BorderRadius.circular(8),
                         border: Border.all(color: Colors.white24),
                       ),
                       child: Text(
                         "${_playbackSpeed}x",
-                        style: const TextStyle(color: Colors.cyanAccent, fontWeight: FontWeight.bold, fontSize: 12),
+                        style: const TextStyle(color: AppTheme.accent, fontWeight: FontWeight.bold, fontSize: 12),
                       ),
                     ),
                   ),
@@ -416,47 +412,9 @@ class _AlgorithmVisualizerScreenState extends State<AlgorithmVisualizerScreen> {
               ),
               const SizedBox(height: 16),
 
-              // Pro Tips & Finger Tricks Card
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(14),
-                decoration: BoxDecoration(
-                  color: const Color(0xFF1E1E2C),
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: Colors.white10),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Row(
-                      children: [
-                        Icon(Icons.touch_app_rounded, color: Colors.amberAccent, size: 18),
-                        SizedBox(width: 8),
-                        Text(
-                          "Finger Tricks & Execution",
-                          style: TextStyle(color: Colors.amberAccent, fontWeight: FontWeight.bold, fontSize: 13),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      widget.algorithm.fingerTricksTips,
-                      style: const TextStyle(color: Colors.white70, fontSize: 12.5, height: 1.35),
-                    ),
-                    const SizedBox(height: 10),
-                    const Divider(color: Colors.white10),
-                    const SizedBox(height: 6),
-                    const Text(
-                      "Recognition Guide:",
-                      style: TextStyle(color: Colors.white54, fontWeight: FontWeight.bold, fontSize: 11),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      widget.algorithm.recognitionPattern,
-                      style: const TextStyle(color: Colors.white70, fontSize: 12),
-                    ),
-                  ],
-                ),
+              AlgorithmGuide(
+                algorithm: widget.algorithm,
+                colors: scanner.fromStandardBoy,
               ),
             ],
           ),

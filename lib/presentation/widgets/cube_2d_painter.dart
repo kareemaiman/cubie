@@ -6,9 +6,13 @@ class Cube2DPainter extends CustomPainter {
   final Map<CubeColor, List<CubeColor>> scannedFaces;
   final String? currentMove;
 
+  /// Standard face colors to the user's cube colors
+  final Map<CubeColor, CubeColor>? colorMap;
+
   Cube2DPainter({
     required this.scannedFaces,
     this.currentMove,
+    this.colorMap,
   });
 
   @override
@@ -41,7 +45,7 @@ class Cube2DPainter extends CustomPainter {
         );
 
         final paint = Paint()
-          ..color = Color(facelets[i].hexValue)
+          ..color = Color((colorMap?[facelets[i]] ?? facelets[i]).hexValue)
           ..style = PaintingStyle.fill;
         canvas.drawRRect(RRect.fromRectAndRadius(rect, const Radius.circular(2)), paint);
 

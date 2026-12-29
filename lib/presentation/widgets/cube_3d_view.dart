@@ -36,7 +36,8 @@ class Cube3DView extends StatefulWidget {
 }
 
 class _Cube3DViewState extends State<Cube3DView> with SingleTickerProviderStateMixin {
-  double _yaw = -0.6;   // Default Y rotation angle
+  double _yaw = 0.6;    // Default view: top, front and right faces
+  String? _animatedMove;
   double _pitch = 0.4;  // Default X rotation angle
 
   late AnimationController _turnController;
@@ -59,9 +60,24 @@ class _Cube3DViewState extends State<Cube3DView> with SingleTickerProviderStateM
   @override
   void didUpdateWidget(covariant Cube3DView oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.currentMoveIndex != oldWidget.currentMoveIndex && widget.moves.isNotEmpty) {
-      _turnController.forward(from: 0.0);
+    final from = oldWidget.currentMoveIndex;
+    final to = widget.currentMoveIndex;
+    if (to == from) return;
+
+    // Only single steps are animated. Stepping back turns the layer the other
+    // way; a jump shows the new state at once.
+    _animatedMove = null;
+    if (to == from + 1 && to >= 0 && to < widget.moves.length) {
+      _animatedMove = widget.moves[to];
+    } else if (to == from - 1 && from >= 0 && from < widget.moves.length) {
+      _animatedMove = _inverse(widget.moves[from]);
     }
+    if (_animatedMove != null) _turnController.forward(from: 0.0);
+  }
+
+  static String _inverse(String move) {
+    if (move.endsWith('2')) return move;
+    return move.endsWith("'") ? move.substring(0, move.length - 1) : "$move'";
   }
 
   @override
@@ -129,16 +145,10 @@ class _Cube3DViewState extends State<Cube3DView> with SingleTickerProviderStateM
   @override
   Widget build(BuildContext context) {
     final stepFaces = _getTransformedFacesAtStep();
-    final activeMove = widget.moves.isNotEmpty &&
-            widget.currentMoveIndex >= 0 &&
-            widget.currentMoveIndex < widget.moves.length
-        ? widget.moves[widget.currentMoveIndex]
-        : null;
-
     return GestureDetector(
       onPanUpdate: (details) {
         setState(() {
-          _yaw += details.delta.dx * 0.01;
+          _yaw -= details.delta.dx * 0.01;
           _pitch += details.delta.dy * 0.01;
         });
       },
@@ -156,7 +166,7 @@ class _Cube3DViewState extends State<Cube3DView> with SingleTickerProviderStateM
                 colorMap: widget.colorMap,
                 yaw: _yaw,
                 pitch: _pitch,
-                activeMove: activeMove,
+                activeMove: _animatedMove,
                 turnProgress: _turnAnimation.value,
               ),
             ),

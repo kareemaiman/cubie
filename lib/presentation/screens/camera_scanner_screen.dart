@@ -4,6 +4,9 @@ import 'package:provider/provider.dart';
 import '../../core/utils/logger.dart';
 import '../../data/database/database_helper.dart';
 import '../../domain/models/cube_color.dart';
+import '../../vision/color/sticker_classifier.dart';
+import '../../vision/grid/reading_smoother.dart';
+import '../../vision/grid/scan_grid_geometry.dart';
 import '../../vision/hsv/yuv_color_sampler.dart';
 import '../state/scanner_provider.dart';
 import '../widgets/app_drawer.dart';
@@ -11,10 +14,10 @@ import '../widgets/camera_overlay_grid.dart';
 import '../widgets/manual_color_picker_dialog.dart';
 import '../widgets/scanner_bottom_controls.dart';
 import '../widgets/scanner_prompt_banner.dart';
-import 'manual_input_screen.dart';
 import 'solution_viewer_screen.dart';
+import '../../core/theme/app_theme.dart';
 
-/// Guided 6-Face Camera Scanner Screen with Live Hardware Camera Feed & Flashlight by Default
+/// Guided 6-Face Camera Scanner Screen with Live Hardware Camera Feed
 class CameraScannerScreen extends StatefulWidget {
   const CameraScannerScreen({Key? key}) : super(key: key);
 
@@ -27,8 +30,12 @@ class _CameraScannerScreenState extends State<CameraScannerScreen> with WidgetsB
   bool _isCameraInitialized = false;
   bool _isProcessingStream = false;
   List<CubeColor>? _liveSampledColors;
+  List<List<int>>? _liveSamples;
+  final ReadingSmoother _smoother = ReadingSmoother();
+  CubeColor? _smoothedFace;
+  Size _scanArea = Size.zero;
   String? _cameraError;
-  bool _isFlashOn = true;
+  bool _isFlashOn = false;
 
   bool _isPausedForNavigation = false;
   bool _isInitializingCamera = false;
@@ -130,12 +137,9 @@ class _CameraScannerScreenState extends State<CameraScannerScreen> with WidgetsB
       _cameraController = controller;
       AppLogger.info('Camera hardware controller initialized successfully', tag: 'CameraScannerScreen');
 
-      // Enable torch / flashlight by default for consistent illumination
+      // Off unless switched on with the flash button
       try {
-        if (_cameraController == controller && controller.value.isInitialized) {
-          await controller.setFlashMode(FlashMode.torch);
-          _isFlashOn = true;
-        }
+        await controller.setFlashMode(_isFlashOn ? FlashMode.torch : FlashMode.off);
       } catch (_) {
         _isFlashOn = false;
       }
@@ -149,11 +153,23 @@ class _CameraScannerScreenState extends State<CameraScannerScreen> with WidgetsB
         _isProcessingStream = true;
 
         try {
-          final customBaselines = Provider.of<ScannerProvider>(context, listen: false).customBaselines;
-          final sampled = YUVColorSampler.sample3x3Grid(image, customBaselines: customBaselines);
+          if (_scanArea.isEmpty) return;
+          final scanner = Provider.of<ScannerProvider>(context, listen: false);
+          // Do not mix frames of the previous face into the next one
+          if (_smoothedFace != scanner.currentTargetFace) {
+            _smoothedFace = scanner.currentTargetFace;
+            _smoother.clear();
+          }
+          final grid = ScanGridGeometry.gridInPreview(_scanArea, _previewAspect(controller));
+          final samples = _smoother.add(YUVColorSampler.sampleGrid(image, grid));
+          final colors = [
+            for (final rgb in samples)
+              StickerClassifier.classify(rgb, baselines: scanner.customBaselines),
+          ];
           if (mounted && _cameraController == controller) {
             setState(() {
-              _liveSampledColors = sampled;
+              _liveSamples = samples;
+              _liveSampledColors = colors;
             });
           }
         } catch (e) {
@@ -180,6 +196,13 @@ class _CameraScannerScreenState extends State<CameraScannerScreen> with WidgetsB
     } finally {
       _isInitializingCamera = false;
     }
+  }
+
+  /// Width / height of the preview in portrait, where the sensor is rotated 90 degrees
+  double _previewAspect(CameraController? controller) {
+    if (controller == null || !controller.value.isInitialized) return 0.75;
+    final size = controller.value.previewSize;
+    return size != null ? size.height / size.width : 1.0 / controller.value.aspectRatio;
   }
 
   Future<void> _toggleFlashlight() async {
@@ -232,35 +255,25 @@ class _CameraScannerScreenState extends State<CameraScannerScreen> with WidgetsB
     return Scaffold(
       drawer: AppDrawer(onNavigateWithPause: _navigateWithCameraPause),
       appBar: AppBar(
-        toolbarHeight: 68,
-        elevation: 2,
         titleSpacing: 0,
         title: Row(
-          mainAxisSize: MainAxisSize.min,
           children: [
-            Image.asset('assets/images/logo.png', width: 26, height: 26),
-            const SizedBox(width: 8),
-            const Flexible(
-              child: Text(
-                "Cubie Scanner",
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(fontSize: 17.5, fontWeight: FontWeight.bold),
-              ),
-            ),
+            Image.asset('assets/images/logo.png', width: 30, height: 30),
+            const SizedBox(width: 10),
+            const Flexible(child: Text("Cubie Scanner", overflow: TextOverflow.ellipsis)),
           ],
         ),
-        backgroundColor: const Color(0xFF1E1E2C),
         actions: [
           IconButton(
             icon: Icon(
               _isFlashOn ? Icons.flash_on_rounded : Icons.flash_off_rounded,
-              color: _isFlashOn ? Colors.amberAccent : Colors.white38,
+              color: _isFlashOn ? Colors.amberAccent : Colors.white70,
             ),
             tooltip: _isFlashOn ? "Turn Flash Off" : "Turn Flash On",
             onPressed: _toggleFlashlight,
           ),
           IconButton(
-            icon: const Icon(Icons.edit, color: Colors.amber),
+            icon: const Icon(Icons.edit),
             tooltip: "Edit Current Face",
             onPressed: () {
               final currentStickers = scanner.scannedFaces[targetColor] ?? List.filled(9, targetColor);
@@ -281,7 +294,6 @@ class _CameraScannerScreenState extends State<CameraScannerScreen> with WidgetsB
           ),
         ],
       ),
-      backgroundColor: const Color(0xFF12121D),
       body: SafeArea(
         child: Column(
           children: [
@@ -291,51 +303,28 @@ class _CameraScannerScreenState extends State<CameraScannerScreen> with WidgetsB
               adjacents: scanner.getAdjacentCenters(targetColor),
               directionLabel: scanner.getFaceDirectionLabel(targetColor),
               topCenterColor: scanner.getAdjacentCenters(targetColor)[0],
+              scannedColors: scanner.scannedFaces.keys.toSet(),
+              steps: scanSequence,
             ),
-            if (scanner.centerMismatchError != null)
-              Container(
-                margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                decoration: BoxDecoration(
-                  color: Colors.red.withOpacity(0.2),
-                  borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: Colors.redAccent),
-                ),
-                child: Row(
-                  children: [
-                    const Icon(Icons.warning_amber_rounded, color: Colors.redAccent, size: 18),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        scanner.centerMismatchError!,
-                        style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
             const SizedBox(height: 8),
             Expanded(
-              child: Stack(
+              child: Container(
+                margin: const EdgeInsets.symmetric(horizontal: 12),
+                clipBehavior: Clip.antiAlias,
+                decoration: BoxDecoration(
+                  color: Colors.black,
+                  borderRadius: BorderRadius.circular(24),
+                ),
+                child: Stack(
                 alignment: Alignment.center,
                 children: [
                   if (_isCameraInitialized && _cameraController != null)
                     ClipRect(
-                      child: LayoutBuilder(
-                        builder: (context, constraints) {
-                          final previewSize = _cameraController!.value.previewSize;
-                          // In Android portrait orientation, camera sensor dimensions are rotated 90 degrees
-                          final double portraitRatio = previewSize != null
-                              ? previewSize.height / previewSize.width
-                              : (1.0 / _cameraController!.value.aspectRatio);
-
-                          return Center(
-                            child: AspectRatio(
-                              aspectRatio: portraitRatio,
-                              child: CameraPreview(_cameraController!),
-                            ),
-                          );
-                        },
+                      child: Center(
+                        child: AspectRatio(
+                          aspectRatio: _previewAspect(_cameraController),
+                          child: CameraPreview(_cameraController!),
+                        ),
                       ),
                     )
                   else
@@ -345,14 +334,21 @@ class _CameraScannerScreenState extends State<CameraScannerScreen> with WidgetsB
                         style: const TextStyle(color: Colors.white70, fontSize: 14),
                       ),
                     ),
-                  CustomPaint(
-                    size: const Size(double.infinity, double.infinity),
-                    painter: CameraOverlayGridPainter(
-                      targetFaceColor: targetColor,
-                      liveSampledColors: _liveSampledColors,
-                    ),
+                  LayoutBuilder(
+                    builder: (context, constraints) {
+                      _scanArea = constraints.biggest;
+                      return CustomPaint(
+                        size: constraints.biggest,
+                        painter: CameraOverlayGridPainter(
+                          targetFaceColor: targetColor,
+                          previewAspect: _previewAspect(_cameraController),
+                          liveSampledColors: _liveSampledColors,
+                        ),
+                      );
+                    },
                   ),
                 ],
+              ),
               ),
             ),
             const SizedBox(height: 8),
@@ -360,6 +356,7 @@ class _CameraScannerScreenState extends State<CameraScannerScreen> with WidgetsB
               scanner: scanner,
               targetColor: targetColor,
               liveSampledColors: _liveSampledColors,
+              liveSamples: _liveSamples,
             ),
             const SizedBox(height: 4),
           ],

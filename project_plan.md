@@ -10,8 +10,7 @@ The goal of this project is to create a responsive, resource-efficient mobile ap
 - **Framework:** Flutter (Dart).
 - **State Management:** Provider / `ChangeNotifier` clean state architecture.
 - **Vision Pipeline:**
-  1. *Adaptive HSV / LAB Color & Contour Segmentation Engine* (Ultra low latency < 10ms, minimal battery consumption, zero heavy AI model requirements).
-  2. *TFLite / ONNX Model Interface* (Hybrid fallback binding for deep learning detection in non-ideal lighting conditions).
+  - *Adaptive HSV / LAB Color & Contour Segmentation Engine* (Ultra low latency < 10ms, minimal battery consumption, zero heavy AI model requirements).
 - **Solving Engine:** Kociemba Two-Phase Algorithm ($\le 20$ moves solver engine).
 - **Visual Move Rendering:** Custom 2D directional overlay & 3D Rubik's Cube interactive model player.
 
@@ -35,7 +34,6 @@ lib/
 │   └── move_parser/     # Singmaster move parser & converter
 ├── vision/
 │   ├── hsv_segmenter/   # Adaptive HSV color classifier & contour alignment
-│   ├── tflite_engine/   # TFLite model detector binding
 │   └── vision_facade.dart # Vision pipeline coordinator
 └── presentation/
     ├── screens/         # Scanner, solution player, settings screens
@@ -58,7 +56,6 @@ lib/
 
 ### Phase 3: Vision Engine & Color Classifier
 - [x] Build resource-efficient HSV color segmenter and facelet grid contour extractor.
-- [x] Implement abstraction layer for TFLite fallback vision engine.
 - [x] Test color extraction on simulated/real cube face frames.
 
 ### Phase 4: Flutter Mobile Application UI & Camera Integration
@@ -67,18 +64,18 @@ lib/
 - [x] Build interactive 2D/3D move visualization and step player.
 
 ### Phase 5: Verification & Polish
-- [x] Execute manual test suite (`manual_tests.csv`) and automated tests (106/106 passing).
+- [x] Execute manual test suite (`manual_tests.csv`) and automated tests (126/126 passing).
 - [x] Ensure all code files remain strictly under 400 lines (modular architecture).
 - [x] Regenerate `functions.md` and update `code_wiki.md`.
 
 ### Phase 6: UX Polish, Algorithms Expansion & Speedcubing
-- [ ] **[TASK-01] Onboarding Tutorial Overhaul**: Update onboarding slides, animations, and instructions.
-- [ ] **[TASK-02] Algorithm Color Shift Diagnostics & Fix**: Resolve color shift visual/logic discrepancies in algorithm execution.
-- [ ] **[TASK-03] Detailed Algorithm Instructions & End-to-End Solve Sequences**: Add deep instructional steps and full sequence solver from start to finish.
-- [ ] **[TASK-04] Custom Cube 3D Representation Alignment**: Render user's custom physical cube colors in 3D algorithm visualizer.
+- [x] **[TASK-01] Onboarding Tutorial Overhaul**: Update onboarding slides, animations, and instructions.
+- [x] **[TASK-02] Algorithm Color Shift Diagnostics & Fix**: Resolve color shift visual/logic discrepancies in algorithm execution.
+- [x] **[TASK-03] Detailed Algorithm Instructions & End-to-End Solve Sequences**: Add deep instructional steps and full sequence solver from start to finish.
+- [x] **[TASK-04] Custom Cube 3D Representation Alignment**: Render user's custom physical cube colors in 3D algorithm visualizer.
 - [ ] **[TASK-05] Speedcubing Timer & Analytics**: Implement timer with best/average session records.
 - [ ] **[TASK-06] Light Mode Theme Support**: Add dynamic light mode theme.
 - [ ] **[TASK-07] Multi-Language (i18n) Support**: Add multi-language localization.
 - [ ] **[TASK-08] Data-Driven Architecture Migration**: Centralize algorithm definitions, configurations, and tutorial metadata into data-driven models.
-- [ ] **[TASK-09] App Icon & Visual Assets Polish**: Modernize launcher icon and visual branding.
-- [ ] **[TASK-10] Camera Scanner & Baseline Optimization Tweaks**: Lock the center square (index 4) to the target face color during live scanning and ignore rescanning the center square.
+- [x] **[TASK-09] App Icon & Visual Assets Polish**: Modernize launcher icon and visual branding.
+- [x] **[TASK-10] Camera Scanner & Baseline Optimization Tweaks**: Lock the center square (index 4) to the target face color during live scanning and ignore rescanning the center square.

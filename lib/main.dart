@@ -2,8 +2,9 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'core/config/app_config.dart';
+import 'core/theme/app_theme.dart';
 import 'core/utils/logger.dart';
-import 'presentation/screens/camera_scanner_screen.dart';
+import 'presentation/widgets/first_run_gate.dart';
 import 'presentation/state/scanner_provider.dart';
 
 void main() async {
@@ -48,14 +49,8 @@ class RubiksSolverApp extends StatelessWidget {
       child: MaterialApp(
         title: "Cubie",
         debugShowCheckedModeBanner: false,
-        theme: ThemeData.dark().copyWith(
-          scaffoldBackgroundColor: const Color(0xFF12121D),
-          colorScheme: const ColorScheme.dark(
-            primary: Colors.amber,
-            surface: Color(0xFF1E1E2C),
-          ),
-        ),
-        home: const CameraScannerScreen(),
+        theme: AppTheme.dark,
+        home: const FirstRunGate(),
       ),
     );
   }

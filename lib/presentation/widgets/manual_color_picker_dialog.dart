@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../domain/models/cube_color.dart';
 import '../../domain/models/dynamic_face_orientor.dart';
+import '../../core/theme/app_theme.dart';
 
 /// Manual Sticker Color Override Dialog Widget
 /// Allows users to quickly customize and correct the 9 sticker colors of a single cube face.
@@ -44,7 +45,7 @@ class _ManualColorPickerDialogState extends State<ManualColorPickerDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      backgroundColor: const Color(0xFF1E1E2C),
+      backgroundColor: AppTheme.surface,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       title: Row(
         children: [
@@ -96,11 +97,11 @@ class _ManualColorPickerDialogState extends State<ManualColorPickerDialog> {
                         color: Color(color.hexValue),
                         borderRadius: BorderRadius.circular(8),
                         border: Border.all(
-                          color: isSelected ? Colors.amberAccent : (isCenter ? Colors.white : Colors.white54),
+                          color: isSelected ? AppTheme.accent : (isCenter ? Colors.white : Colors.white54),
                           width: isSelected ? 3.5 : (isCenter ? 2.5 : 1.5),
                         ),
                         boxShadow: isSelected
-                            ? [const BoxShadow(color: Colors.amberAccent, blurRadius: 8, spreadRadius: 1)]
+                            ? [const BoxShadow(color: AppTheme.accent, blurRadius: 8, spreadRadius: 1)]
                             : null,
                       ),
                       child: Center(
@@ -171,7 +172,7 @@ class _ManualColorPickerDialogState extends State<ManualColorPickerDialog> {
       actions: [
         IconButton(
           tooltip: "Rotate Face 90° Clockwise",
-          icon: const Icon(Icons.rotate_right, color: Colors.amber),
+          icon: const Icon(Icons.rotate_right, color: AppTheme.accent),
           onPressed: () {
             setState(() {
               _stickers = DynamicFaceOrientor.rotateClockwise(_stickers);
@@ -184,8 +185,8 @@ class _ManualColorPickerDialogState extends State<ManualColorPickerDialog> {
         ),
         ElevatedButton(
           style: ElevatedButton.styleFrom(
-            backgroundColor: Colors.amber,
-            foregroundColor: Colors.black,
+            backgroundColor: AppTheme.accent,
+            foregroundColor: const Color(0xFF12102A),
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
           ),

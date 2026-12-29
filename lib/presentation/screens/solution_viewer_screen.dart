@@ -1,9 +1,11 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'learn_solve_screen.dart';
 import '../../domain/models/cube_color.dart';
 import '../../solver/kociemba_solver.dart';
 import '../widgets/cube_2d_painter.dart';
 import '../widgets/cube_3d_view.dart';
+import '../../core/theme/app_theme.dart';
 
 /// Solution Viewer Screen
 /// Allows playback and step-by-step guidance for calculated Rubik's Cube solution moves.
@@ -141,8 +143,14 @@ class _SolutionViewerScreenState extends State<SolutionViewerScreen> {
             ),
           ],
         ),
-        backgroundColor: const Color(0xFF1E1E2C),
         actions: [
+          IconButton(
+            icon: const Icon(Icons.school_rounded),
+            tooltip: "Learn to solve it stage by stage",
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => LearnSolveScreen(faces: widget.stdScannedFaces)),
+            ),
+          ),
           IconButton(
             icon: Icon(_is3DMode ? Icons.view_compact : Icons.threed_rotation),
             onPressed: () => setState(() => _is3DMode = !_is3DMode),
@@ -150,43 +158,43 @@ class _SolutionViewerScreenState extends State<SolutionViewerScreen> {
           ),
         ],
       ),
-      backgroundColor: const Color(0xFF12121D),
+      backgroundColor: AppTheme.background,
       body: SafeArea(
         child: Column(
           children: [
             const SizedBox(height: 12),
-            // Helpful Guide Banner
-            Container(
-              margin: const EdgeInsets.symmetric(horizontal: 16),
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-              decoration: BoxDecoration(
-                color: Colors.amber.withOpacity(0.15),
-                border: Border.all(color: Colors.amber, width: 1.5),
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: const Row(
-                children: [
-                  Icon(Icons.touch_app, color: Colors.amber, size: 20),
-                  SizedBox(width: 10),
-                  Expanded(
-                    child: Text(
-                      "Rotate the indicated face color for each step. Drag 3D view to inspect.",
-                      style: TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600),
-                    ),
-                  ),
-                ],
+            const Padding(
+              padding: EdgeInsets.symmetric(horizontal: 24),
+              child: Text(
+                "Rotate the indicated face color for each step. Drag 3D view to inspect.",
+                textAlign: TextAlign.center,
+                style: TextStyle(color: Colors.white54, fontSize: 12),
               ),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 10),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(3),
+                child: LinearProgressIndicator(
+                  value: moves.isEmpty ? 1 : _currentStepIndex / moves.length,
+                  minHeight: 5,
+                  color: isComplete ? AppTheme.success : AppTheme.accent,
+                  backgroundColor: AppTheme.outline,
+                ),
+              ),
+            ),
+            const SizedBox(height: 10),
             // Current Move & Step Explanation Box
             Container(
+              width: double.infinity,
               margin: const EdgeInsets.symmetric(horizontal: 16),
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
               decoration: BoxDecoration(
-                color: const Color(0xFF2D2D44),
+                color: AppTheme.surface,
                 borderRadius: BorderRadius.circular(16),
                 border: Border.all(
-                  color: isComplete ? const Color(0xFF00E676) : Colors.white24,
+                  color: isComplete ? AppTheme.success : Colors.transparent,
                 ),
               ),
               child: Column(
@@ -205,7 +213,7 @@ class _SolutionViewerScreenState extends State<SolutionViewerScreen> {
                   Text(
                     currentMoveStr,
                     style: TextStyle(
-                      color: isComplete ? const Color(0xFF00E676) : (isInitial ? Colors.cyanAccent : Colors.amberAccent),
+                      color: isComplete ? const Color(0xFF00E676) : (isInitial ? AppTheme.accent : AppTheme.accent),
                       fontSize: isInitial ? 32 : 40,
                       fontWeight: FontWeight.bold,
                     ),
@@ -236,6 +244,7 @@ class _SolutionViewerScreenState extends State<SolutionViewerScreen> {
                         painter: Cube2DPainter(
                           scannedFaces: widget.stdScannedFaces,
                           currentMove: currentMoveStr,
+                          colorMap: widget.colorMap,
                         ),
                       ),
               ),
@@ -244,7 +253,7 @@ class _SolutionViewerScreenState extends State<SolutionViewerScreen> {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
               decoration: const BoxDecoration(
-                color: Color(0xFF1E1E2C),
+                color: AppTheme.surface,
                 borderRadius: BorderRadius.only(
                   topLeft: Radius.circular(24),
                   topRight: Radius.circular(24),
@@ -264,7 +273,7 @@ class _SolutionViewerScreenState extends State<SolutionViewerScreen> {
                         min: 0.5,
                         max: 3.0,
                         divisions: 5,
-                        activeColor: const Color(0xFF6C63FF),
+                        activeColor: AppTheme.accent,
                         onChanged: (val) {
                           setState(() => _playbackSpeed = val);
                           if (_isPlaying) _startPlaybackTimer();
@@ -284,7 +293,7 @@ class _SolutionViewerScreenState extends State<SolutionViewerScreen> {
                         style: ElevatedButton.styleFrom(
                           shape: const CircleBorder(),
                           padding: const EdgeInsets.all(16),
-                          backgroundColor: const Color(0xFF6C63FF),
+                          backgroundColor: AppTheme.accent,
                         ),
                         onPressed: _togglePlayPause,
                         child: Icon(

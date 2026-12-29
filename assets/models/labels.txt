@@ -1,6 +1,0 @@
-white
-red
-green
-yellow
-orange
-blue

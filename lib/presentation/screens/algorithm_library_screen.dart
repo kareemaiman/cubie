@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../domain/models/cube_algorithm.dart';
 import '../../domain/repositories/algorithm_repository.dart';
 import '../widgets/algorithm_card_widget.dart';
+import '../../core/theme/app_theme.dart';
 
 /// Algorithm Library & CFOP Learning Hub Screen
 /// Allows browsing algorithms across Beginner, Intermediate, and Advanced tiers with rich 3D visualization.
@@ -54,15 +55,14 @@ class _AlgorithmLibraryScreenState extends State<AlgorithmLibraryScreen> with Si
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF12121D),
+      backgroundColor: AppTheme.background,
       appBar: AppBar(
         toolbarHeight: 68,
         elevation: 2,
         title: const Text("Algorithm Hub & CFOP", style: TextStyle(fontWeight: FontWeight.bold)),
-        backgroundColor: const Color(0xFF1E1E2C),
         bottom: TabBar(
           controller: _tabController,
-          indicatorColor: const Color(0xFF6C63FF),
+          indicatorColor: AppTheme.accent,
           indicatorWeight: 3,
           labelColor: Colors.white,
           unselectedLabelColor: Colors.white54,
@@ -95,7 +95,7 @@ class _AlgorithmLibraryScreenState extends State<AlgorithmLibraryScreen> with Si
                           )
                         : null,
                     filled: true,
-                    fillColor: const Color(0xFF1E1E2C),
+                    fillColor: AppTheme.surface,
                     contentPadding: const EdgeInsets.symmetric(vertical: 0, horizontal: 16),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
@@ -103,7 +103,7 @@ class _AlgorithmLibraryScreenState extends State<AlgorithmLibraryScreen> with Si
                     ),
                     focusedBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
-                      borderSide: const BorderSide(color: Color(0xFF6C63FF)),
+                      borderSide: const BorderSide(color: AppTheme.accent),
                     ),
                   ),
                   onChanged: (val) => setState(() => _searchQuery = val),
@@ -150,11 +150,11 @@ class _AlgorithmLibraryScreenState extends State<AlgorithmLibraryScreen> with Si
                     fontSize: 11,
                   )),
                   selected: isSelected,
-                  selectedColor: Colors.amberAccent,
-                  backgroundColor: const Color(0xFF1E1E2C),
+                  selectedColor: AppTheme.accent,
+                  backgroundColor: AppTheme.surface,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(8),
-                    side: BorderSide(color: isSelected ? Colors.amberAccent : Colors.white12),
+                    side: BorderSide(color: isSelected ? AppTheme.accent : Colors.white12),
                   ),
                   onSelected: (selected) {
                     if (selected) setState(() => _selectedCategory = cat);
@@ -219,7 +219,7 @@ class _AlgorithmLibraryScreenState extends State<AlgorithmLibraryScreen> with Si
             stageNum: "2",
             title: "Intermediate: 2-Look CFOP",
             targetTime: "Avg: 30 - 60 sec",
-            color: const Color(0xFFFFB300),
+            color: AppTheme.accent,
             description: "Upgrade your solving framework into Cross -> F2L (solving corner & edge together) -> 2-Look OLL (7 algorithms to make yellow face) -> 2-Look PLL (6 algorithms to solve all remaining pieces).",
           ),
           const SizedBox(height: 12),
@@ -245,7 +245,7 @@ class _AlgorithmLibraryScreenState extends State<AlgorithmLibraryScreen> with Si
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: const Color(0xFF1E1E2C),
+        color: AppTheme.surface,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: color.withOpacity(0.4), width: 1.2),
       ),

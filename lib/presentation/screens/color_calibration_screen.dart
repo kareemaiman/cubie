@@ -5,13 +5,19 @@ import 'package:provider/provider.dart';
 import '../../core/utils/logger.dart';
 import '../../data/database/database_helper.dart';
 import '../../domain/models/cube_color.dart';
+import '../../vision/hsv/yuv_color_sampler.dart';
 import '../state/scanner_provider.dart';
+import '../widgets/calibration_complete_dialog.dart';
+import '../../core/theme/app_theme.dart';
 
 /// 6-Color Baseline Calibration Screen
 /// Guides the user through scanning a single sticker of each color to calibrate
 /// lighting-independent baseline profiles saved persistently in SQLite.
 class ColorCalibrationScreen extends StatefulWidget {
-  const ColorCalibrationScreen({Key? key}) : super(key: key);
+  /// Replaces the camera as the source of readings, for tests
+  final List<int>? Function()? readSticker;
+
+  const ColorCalibrationScreen({Key? key, this.readSticker}) : super(key: key);
 
   @override
   State<ColorCalibrationScreen> createState() => _ColorCalibrationScreenState();
@@ -31,7 +37,8 @@ class _ColorCalibrationScreenState extends State<ColorCalibrationScreen> {
   bool _isCameraReady = false;
   int _currentStep = 0; // 0 to 5
   final Map<CubeColor, List<int>> _calibratedRGB = {};
-  bool _isFlashOn = true;
+  bool _isFlashOn = false;
+  List<int>? _latestReading;
 
   @override
   void initState() {
@@ -46,17 +53,27 @@ class _ColorCalibrationScreenState extends State<ColorCalibrationScreen> {
       if (cameras.isEmpty) return;
 
       final controller = CameraController(
-        cameras.first,
+        cameras.firstWhere(
+          (cam) => cam.lensDirection == CameraLensDirection.back,
+          orElse: () => cameras.first,
+        ),
         ResolutionPreset.medium,
         enableAudio: false,
+        imageFormatGroup: ImageFormatGroup.yuv420,
       );
 
       await controller.initialize();
-      // Turn on flashlight by default for consistent illumination
+      // Off unless switched on with the flash button
       try {
-        await controller.setFlashMode(FlashMode.torch);
-        _isFlashOn = true;
-      } catch (_) {}
+        await controller.setFlashMode(_isFlashOn ? FlashMode.torch : FlashMode.off);
+      } catch (_) {
+        _isFlashOn = false;
+      }
+
+      // The middle cell of a centered grid lies under the on-screen reticle
+      await controller.startImageStream((image) {
+        _latestReading = YUVColorSampler.sampleGrid(image, const Rect.fromLTWH(0.35, 0.35, 0.3, 0.3))[4];
+      });
 
       if (mounted) {
         setState(() {
@@ -106,8 +123,13 @@ class _ColorCalibrationScreenState extends State<ColorCalibrationScreen> {
   Future<void> _sampleCurrentColor() async {
     final currentColor = _calibrationOrder[_currentStep];
 
-    // Standard representative defaults if image sampling is running in simulation/mock
-    final sampleRGB = _getDefaultRGB(currentColor);
+    final sampleRGB = widget.readSticker != null ? widget.readSticker!() : _latestReading;
+    if (sampleRGB == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text("The camera is not ready yet. Try again.")),
+      );
+      return;
+    }
 
     setState(() {
       _calibratedRGB[currentColor] = sampleRGB;
@@ -117,17 +139,6 @@ class _ColorCalibrationScreenState extends State<ColorCalibrationScreen> {
       setState(() => _currentStep++);
     } else {
       await _saveCalibrationProfile();
-    }
-  }
-
-  List<int> _getDefaultRGB(CubeColor color) {
-    switch (color) {
-      case CubeColor.white: return [250, 250, 250];
-      case CubeColor.yellow: return [245, 220, 20];
-      case CubeColor.red: return [225, 25, 35];
-      case CubeColor.green: return [10, 190, 85];
-      case CubeColor.orange: return [250, 115, 10];
-      case CubeColor.blue: return [15, 95, 230];
     }
   }
 
@@ -151,43 +162,14 @@ class _ColorCalibrationScreenState extends State<ColorCalibrationScreen> {
       showDialog(
         context: context,
         barrierDismissible: false,
-        builder: (_) => AlertDialog(
-          backgroundColor: const Color(0xFF1E1E2C),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-          title: const Row(
-            children: [
-              Icon(Icons.check_circle_rounded, color: Color(0xFF00E676)),
-              SizedBox(width: 10),
-              Expanded(
-                child: Text(
-                  "Calibration Complete!",
-                  style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-            ],
-          ),
-          content: const Text(
-            "Your custom color profile has been saved to SQLite and applied. "
-            "You only need to calibrate once for this cube!",
-            style: TextStyle(color: Colors.white70, fontSize: 13),
-          ),
-          actions: [
-            ElevatedButton(
-              style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF6C63FF),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-              ),
-              onPressed: () async {
-                Navigator.of(context).pop(); // Close dialog
-                await _cleanlyCloseCamera();
-                if (mounted) {
-                  Navigator.of(context).pop(); // Return to scanner
-                }
-              },
-              child: const Text("START SCANNING", style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
-            ),
-          ],
+        builder: (_) => CalibrationCompleteDialog(
+          onStartScanning: () async {
+            Navigator.of(context).pop(); // Close dialog
+            await _cleanlyCloseCamera();
+            if (mounted) {
+              Navigator.of(context).pop(); // Return to scanner
+            }
+          },
         ),
       );
     }
@@ -199,7 +181,7 @@ class _ColorCalibrationScreenState extends State<ColorCalibrationScreen> {
     final colorName = currentColor.name.toUpperCase();
 
     return Scaffold(
-      backgroundColor: const Color(0xFF12121D),
+      backgroundColor: AppTheme.background,
       appBar: AppBar(
         toolbarHeight: 68,
         elevation: 2,
@@ -207,7 +189,6 @@ class _ColorCalibrationScreenState extends State<ColorCalibrationScreen> {
           "Cube Color Calibration",
           style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
         ),
-        backgroundColor: const Color(0xFF1E1E2C),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
           onPressed: () async {
@@ -235,7 +216,7 @@ class _ColorCalibrationScreenState extends State<ColorCalibrationScreen> {
               margin: const EdgeInsets.symmetric(horizontal: 16),
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
               decoration: BoxDecoration(
-                color: const Color(0xFF1E1E2C),
+                color: AppTheme.surface,
                 borderRadius: BorderRadius.circular(12),
                 border: Border.all(color: Colors.white12),
               ),
@@ -244,7 +225,7 @@ class _ColorCalibrationScreenState extends State<ColorCalibrationScreen> {
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF6C63FF),
+                      color: AppTheme.accent,
                       borderRadius: BorderRadius.circular(6),
                     ),
                     child: Text(

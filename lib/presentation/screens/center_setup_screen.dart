@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import '../../core/utils/logger.dart';
 import '../../domain/models/cube_color.dart';
 import '../state/scanner_provider.dart';
+import '../../core/theme/app_theme.dart';
 
 /// Screen allowing the user to configure their 6 physical cube center colors upfront.
 class CenterSetupScreen extends StatefulWidget {
@@ -117,16 +118,15 @@ class _CenterSetupScreenState extends State<CenterSetupScreen> {
     final isValid = _hasValidSixColors;
 
     return Scaffold(
-      backgroundColor: const Color(0xFF12121D),
+      backgroundColor: AppTheme.background,
       appBar: AppBar(
         toolbarHeight: 68,
         elevation: 2,
-        backgroundColor: const Color(0xFF1E1E2C),
         title: const Text("Configure Cube Centers", style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
         actions: [
           TextButton.icon(
-            icon: const Icon(Icons.restore, color: Colors.amber, size: 18),
-            label: const Text("BOY Preset", style: TextStyle(color: Colors.amber, fontWeight: FontWeight.bold)),
+            icon: const Icon(Icons.restore, color: AppTheme.accent, size: 18),
+            label: const Text("BOY Preset", style: TextStyle(color: AppTheme.accent, fontWeight: FontWeight.bold)),
             onPressed: _applyStandardBoyPreset,
           ),
         ],
@@ -156,14 +156,14 @@ class _CenterSetupScreenState extends State<CenterSetupScreen> {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: const Color(0xFF1E1E2C),
+        color: AppTheme.surface,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: Colors.white10),
       ),
       child: const Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(Icons.info_outline_rounded, color: Colors.amber, size: 22),
+          Icon(Icons.info_outline_rounded, color: AppTheme.accent, size: 22),
           SizedBox(width: 12),
           Expanded(
             child: Text(
@@ -181,7 +181,7 @@ class _CenterSetupScreenState extends State<CenterSetupScreen> {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
       decoration: BoxDecoration(
-        color: const Color(0xFF1E1E2C),
+        color: AppTheme.surface,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: Colors.white12),
       ),
@@ -230,11 +230,11 @@ class _CenterSetupScreenState extends State<CenterSetupScreen> {
           color: Color(color.hexValue),
           borderRadius: BorderRadius.circular(10),
           border: Border.all(
-            color: isSelected ? Colors.amberAccent : Colors.white60,
+            color: isSelected ? AppTheme.accent : Colors.white60,
             width: isSelected ? 3.5 : 1.5,
           ),
           boxShadow: isSelected
-              ? [const BoxShadow(color: Colors.amberAccent, blurRadius: 8, spreadRadius: 1)]
+              ? [const BoxShadow(color: AppTheme.accent, blurRadius: 8, spreadRadius: 1)]
               : [BoxShadow(color: Colors.black.withOpacity(0.3), blurRadius: 4)],
         ),
         child: Column(
@@ -267,7 +267,7 @@ class _CenterSetupScreenState extends State<CenterSetupScreen> {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: const Color(0xFF1E1E2C),
+        color: AppTheme.surface,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: Colors.white10),
       ),
@@ -275,7 +275,7 @@ class _CenterSetupScreenState extends State<CenterSetupScreen> {
         children: [
           Text(
             "Assign color for: $_selectedPosition",
-            style: const TextStyle(color: Colors.amberAccent, fontWeight: FontWeight.bold, fontSize: 13),
+            style: const TextStyle(color: AppTheme.accent, fontWeight: FontWeight.bold, fontSize: 13),
           ),
           const SizedBox(height: 12),
           Wrap(
@@ -293,7 +293,7 @@ class _CenterSetupScreenState extends State<CenterSetupScreen> {
                     color: Color(c.hexValue),
                     shape: BoxShape.circle,
                     border: Border.all(
-                      color: isCurrent ? Colors.amberAccent : Colors.white,
+                      color: isCurrent ? AppTheme.accent : Colors.white,
                       width: isCurrent ? 3 : 1.5,
                     ),
                     boxShadow: [
@@ -347,8 +347,8 @@ class _CenterSetupScreenState extends State<CenterSetupScreen> {
       width: double.infinity,
       child: ElevatedButton(
         style: ElevatedButton.styleFrom(
-          backgroundColor: isValid ? Colors.amber : Colors.grey.shade800,
-          foregroundColor: Colors.black,
+          backgroundColor: isValid ? AppTheme.accent : Colors.grey.shade800,
+          foregroundColor: const Color(0xFF12102A),
           padding: const EdgeInsets.symmetric(vertical: 16),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         ),

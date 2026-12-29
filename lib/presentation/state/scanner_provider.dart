@@ -7,6 +7,7 @@ import '../../domain/models/cube_state.dart';
 import '../../domain/models/facelet.dart';
 import '../../domain/validation/cube_validator.dart';
 import '../../solver/kociemba_solver.dart';
+import '../../vision/color/session_color_balancer.dart';
 
 /// Managed Scanning Face Sequence (Up, Right, Front, Down, Left, Back)
 const List<CubeColor> scanSequence = [
@@ -43,10 +44,6 @@ class ScannerProvider extends ChangeNotifier {
   CubeColor get backCenter => _backCenter;
   CubeColor get rightCenter => _rightCenter;
   CubeColor get leftCenter => _leftCenter;
-
-  // Legacy aliases
-  CubeColor get topCenter => _backCenter;
-  CubeColor get bottomCenter => _frontCenter;
 
   /// Sets the 6 face centers upfront and derives all 4 adjacent neighbors automatically
   bool setCenterScheme({
@@ -130,6 +127,8 @@ class ScannerProvider extends ChangeNotifier {
 
   int _currentStepIndex = 0;
   final Map<CubeColor, List<CubeColor>> _scannedFaces = {};
+  final Map<CubeColor, List<List<int>>> _samples = {};
+  final Set<CubeColor> _editedFaces = {};
   ValidationResult? _validationResult;
   SolutionResult? _solutionResult;
   bool _isSolving = false;
@@ -176,20 +175,23 @@ class ScannerProvider extends ChangeNotifier {
     _hasNavigatedToSolution = true;
   }
 
-  /// Save scanned facelets for current face and advance
-  Future<void> saveFace(List<CubeColor> faceletColors) async {
+  /// Save scanned facelets for current face and advance.
+  /// [samples] are the camera's RGB readings behind those colors, if any.
+  Future<void> saveFace(List<CubeColor> faceletColors, {List<List<int>>? samples}) async {
     if (faceletColors.length != 9) return;
 
     final target = currentTargetFace;
     final finalColors = List<CubeColor>.from(faceletColors);
 
-    // Enforce center sticker (index 4) matches expected target face color
-    if (finalColors[4] != target) {
-      _centerMismatchError = "Center sticker must be ${target.name.toUpperCase()}! Automatically fixed center to ${target.name.toUpperCase()}.";
-      AppLogger.warning(_centerMismatchError!, tag: 'ScannerProvider');
-      finalColors[4] = target;
+    // The center is the face being scanned, whatever the camera read there
+    finalColors[4] = target;
+    _centerMismatchError = null;
+
+    _editedFaces.remove(target);
+    if (samples != null && samples.length == 9) {
+      _samples[target] = samples;
     } else {
-      _centerMismatchError = null;
+      _samples.remove(target);
     }
 
     _scannedFaces[target] = finalColors;
@@ -210,6 +212,8 @@ class ScannerProvider extends ChangeNotifier {
     AppLogger.info('Resetting scan state', tag: 'ScannerProvider');
     _currentStepIndex = 0;
     _scannedFaces.clear();
+    _samples.clear();
+    _editedFaces.clear();
     _validationResult = null;
     _solutionResult = null;
     _isSolving = false;
@@ -249,6 +253,10 @@ class ScannerProvider extends ChangeNotifier {
       _centerMismatchError = null;
     }
 
+    // A face the user changed by hand is no longer re-read from the camera
+    if (!listEquals(_scannedFaces[faceColor], finalStickers)) {
+      _editedFaces.add(faceColor);
+    }
     _scannedFaces[faceColor] = finalStickers;
     AppLogger.info('Manually updated face stickers for ${faceColor.name.toUpperCase()}', tag: 'ScannerProvider');
 
@@ -269,22 +277,12 @@ class ScannerProvider extends ChangeNotifier {
   /// Build standard BOY scanned faces mapping for solver and digital twin compatibility
   Map<CubeColor, List<CubeColor>> getStandardBoyScannedFaces() {
     final translationMap = toStandardBoy;
-    final result = <CubeColor, List<CubeColor>>{};
 
-    result[CubeColor.white] = (_scannedFaces[CubeColor.white] ?? List.filled(9, CubeColor.white))
-        .map((c) => translationMap[c] ?? c).toList();
-    result[CubeColor.red] = (_scannedFaces[rightCenter] ?? List.filled(9, rightCenter))
-        .map((c) => translationMap[c] ?? c).toList();
-    result[CubeColor.green] = (_scannedFaces[bottomCenter] ?? List.filled(9, bottomCenter))
-        .map((c) => translationMap[c] ?? c).toList();
-    result[CubeColor.yellow] = (_scannedFaces[CubeColor.yellow] ?? List.filled(9, CubeColor.yellow))
-        .map((c) => translationMap[c] ?? c).toList();
-    result[CubeColor.orange] = (_scannedFaces[leftCenter] ?? List.filled(9, leftCenter))
-        .map((c) => translationMap[c] ?? c).toList();
-    result[CubeColor.blue] = (_scannedFaces[topCenter] ?? List.filled(9, topCenter))
-        .map((c) => translationMap[c] ?? c).toList();
-
-    return result;
+    // Each standard face is read from the scan of whichever physical center sits there
+    return fromStandardBoy.map((standard, physical) {
+      final stickers = _scannedFaces[physical] ?? List.filled(9, physical);
+      return MapEntry(standard, stickers.map((c) => translationMap[c] ?? c).toList());
+    });
   }
 
   /// Assemble 54-facelet CubeState and execute solver
@@ -293,6 +291,13 @@ class ScannerProvider extends ChangeNotifier {
     int globalIdx = 0;
 
     if (_scannedFaces.length < 6) return;
+
+    final balanced = SessionColorBalancer.balance(
+      faces: _scannedFaces,
+      samples: _samples,
+      trusted: _editedFaces,
+    );
+    if (balanced != null) _scannedFaces.addAll(balanced);
 
     final stdFaces = getStandardBoyScannedFaces();
     final stdScanSequence = [
@@ -352,22 +357,6 @@ class ScannerProvider extends ChangeNotifier {
         if (!testCube.isSolved) {
           AppLogger.error('Digital Twin Solution Verification Failed!', tag: 'ScannerProvider');
           _solutionResult = SolutionResult.failure('Verification failed: solution does not solve the digital twin.');
-        } else {
-          // Construct the final solved Digital Twin to verify correctness
-          final solvedFaces = <CubeColor, List<CubeColor>>{};
-          final solvedStr = testCube.definition;
-          int globalIdx = 0;
-          for (final color in stdScanSequence) {
-            final colors = <CubeColor>[];
-            for (int i = 0; i < 9; i++) {
-              final char = solvedStr[globalIdx++];
-              final stdColor = _notationToColor(char);
-              colors.add(fromStandardBoy[stdColor] ?? stdColor);
-            }
-            solvedFaces[fromStandardBoy[color] ?? color] = colors;
-          }
-          final solvedTwin = CubeDigitalTwin.fromScannedFaces(solvedFaces, colorMap: fromStandardBoy);
-          AppLogger.info('Digital Twin Solution Verified Successfully! Solved twin constructed.', tag: 'ScannerProvider');
         }
       }
 
@@ -387,17 +376,6 @@ class ScannerProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  CubeColor _notationToColor(String char) {
-    switch (char) {
-      case 'U': return CubeColor.white;
-      case 'R': return CubeColor.red;
-      case 'F': return CubeColor.green;
-      case 'D': return CubeColor.yellow;
-      case 'L': return CubeColor.orange;
-      case 'B': return CubeColor.blue;
-      default: return CubeColor.white;
-    }
-  }
 }
 
 /// Top-level Isolate worker function for background pathfinding

@@ -199,7 +199,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 const SizedBox(height: 24),
                 const Center(
                   child: Text(
-                    'Cubie Solver v1.1.0 • Two-Phase Kociemba Engine',
+                    'Cubie Solver v1.1.1 • Two-Phase Kociemba Engine',
                     style: TextStyle(color: Colors.white24, fontSize: 12),
                   ),
                 ),

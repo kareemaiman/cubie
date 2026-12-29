@@ -10,10 +10,10 @@ Visitors can install Cubie directly without needing Flutter installed or compili
 
 | Architecture | Device Type | Direct Download Link |
 | :--- | :--- | :--- |
-| **ARM64-v8a** *(Recommended)* | Modern Android Phones (64-bit) | [📥 Download `cubie-solver-v1.1.0-arm64.apk`](releases/cubie-solver-v1.1.0-arm64.apk?raw=true) |
-| **ARMv7** | Older Android Devices (32-bit) | [📥 Download `cubie-solver-v1.1.0-armv7.apk`](releases/cubie-solver-v1.1.0-armv7.apk?raw=true) |
+| **ARM64-v8a** *(Recommended)* | Modern Android Phones (64-bit) | [📥 Download `cubie-solver-v1.1.1-arm64.apk`](releases/cubie-solver-v1.1.1-arm64.apk?raw=true) |
+| **ARMv7** | Older Android Devices (32-bit) | [📥 Download `cubie-solver-v1.1.1-armv7.apk`](releases/cubie-solver-v1.1.1-armv7.apk?raw=true) |
 
-> **Upgrading from 1.0.0:** 1.1.0 is signed with a different key, so uninstall the old app first. This erases its saved scrambles and calibration.
+> **Upgrading from 1.1.0 or earlier:** 1.1.1 is signed with a new release key, so uninstall the old app first. This erases its saved scrambles and calibration. Later updates will install over it.
 
 > **How to install on Android:**
 > 1. Download the `arm64.apk` file on your Android phone.
@@ -133,7 +133,7 @@ lib/
    ```bash
    flutter build apk --release --split-per-abi
    ```
-   Release builds are currently signed with the local debug key.
+   To publish, create your release key once with `scripts/create_release_key.sh`. Without it, builds are signed with the local debug key and are for testing only. Back up the key and its password: updates must be signed with the same key.
 
 ---
 

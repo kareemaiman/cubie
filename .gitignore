@@ -53,3 +53,6 @@ android/app/release/
 # Symbolication & Obfuscation
 app.*.symbols
 app.*.map.json
+
+# Built APKs: published on GitHub Releases, not committed
+releases/

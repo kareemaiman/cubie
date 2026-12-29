@@ -10,12 +10,12 @@ Visitors can install Cubie directly without needing Flutter installed or compili
 
 | Architecture | Device Type | Direct Download Link |
 | :--- | :--- | :--- |
-| **ARM64-v8a** *(Recommended)* | Modern Android Phones (64-bit) | [📥 Download `cubie-solver-v1.2.1-arm64.apk`](releases/cubie-solver-v1.2.1-arm64.apk?raw=true) |
-| **ARMv7** | Older Android Devices (32-bit) | [📥 Download `cubie-solver-v1.2.1-armv7.apk`](releases/cubie-solver-v1.2.1-armv7.apk?raw=true) |
+| **ARM64-v8a** *(Recommended)* | Modern Android Phones (64-bit) | [📥 Download `cubie-solver-v1.3.0-arm64.apk`](https://github.com/kareemaiman/cubie/releases/download/v1.3.0/cubie-solver-v1.3.0-arm64.apk) |
+| **ARMv7** | Older Android Devices (32-bit) | [📥 Download `cubie-solver-v1.3.0-armv7.apk`](https://github.com/kareemaiman/cubie/releases/download/v1.3.0/cubie-solver-v1.3.0-armv7.apk) |
 
-> **1.2.1:** the phone's navigation buttons no longer cover Settings, the menu or saved cubes, and the calibrated profile name is in Arabic. It installs over 1.1.1 and 1.2.0.
->
-> **Upgrading from 1.1.0 or earlier:** releases from 1.1.1 on are signed with a new key, so uninstall the old app first. This erases its saved scrambles and calibration.
+> **Upgrading to 1.3.0:** the app ID changed, so 1.3.0 installs as a new app next to an older Cubie. Saved scrambles, calibration and solve times do not carry over. Calibrate again, then uninstall the old one.
+
+All versions are on the [Releases page](https://github.com/kareemaiman/cubie/releases).
 
 > **How to install on Android:**
 > 1. Download the `arm64.apk` file on your Android phone.

@@ -1,4 +1,4 @@
-package com.example.rubiks_cube_solver
+package dev.is_a.kareemaiman.cubie
 
 import io.flutter.embedding.android.FlutterActivity
 

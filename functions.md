@@ -16,6 +16,7 @@
 - [lib/data/database/seed_data.dart](#libdatadatabaseseed_datadart)
 - [lib/data/database/solve_times_store.dart](#libdatadatabasesolve_times_storedart)
 - [lib/data/database/theme_preference.dart](#libdatadatabasetheme_preferencedart)
+- [lib/data/database/turn_speed_preference.dart](#libdatadatabaseturn_speed_preferencedart)
 - [lib/domain/models/cube_algorithm.dart](#libdomainmodelscube_algorithmdart)
 - [lib/domain/models/cube_color.dart](#libdomainmodelscube_colordart)
 - [lib/domain/models/cube_color_scheme.dart](#libdomainmodelscube_color_schemedart)
@@ -44,6 +45,7 @@
 - [lib/presentation/state/scanner_provider.dart](#libpresentationstatescanner_providerdart)
 - [lib/presentation/widgets/algorithm_card_widget.dart](#libpresentationwidgetsalgorithm_card_widgetdart)
 - [lib/presentation/widgets/algorithm_guide.dart](#libpresentationwidgetsalgorithm_guidedart)
+- [lib/presentation/widgets/algorithm_playback_bar.dart](#libpresentationwidgetsalgorithm_playback_bardart)
 - [lib/presentation/widgets/app_drawer.dart](#libpresentationwidgetsapp_drawerdart)
 - [lib/presentation/widgets/calibration_complete_dialog.dart](#libpresentationwidgetscalibration_complete_dialogdart)
 - [lib/presentation/widgets/camera_overlay_grid.dart](#libpresentationwidgetscamera_overlay_griddart)
@@ -110,6 +112,7 @@
 - [test/step_zero_solution_viewer_test.dart](#teststep_zero_solution_viewer_testdart)
 - [test/theme_test.dart](#testtheme_testdart)
 - [test/translations_test.dart](#testtranslations_testdart)
+- [test/turn_speed_test.dart](#testturn_speed_testdart)
 - [test/user_cube_verification_test.dart](#testuser_cube_verification_testdart)
 - [test/widget_test.dart](#testwidget_testdart)
 
@@ -124,7 +127,7 @@
 | Type | Name / Signature | Line | Description |
 | :--- | :--- | :--- | :--- |
 | `class` | `class AppConfig {` | L5 | Centralized Configuration Manager Loads and exposes application-wide constants, vision thresholds, and solver settings. |
-| `function` | `static void loadJson(String text)` | L29 | Takes the settings from [text] (assets/config/app_config.json). |
+| `function` | `static void loadJson(String text)` | L31 | Takes the settings from [text] (assets/config/app_config.json). |
 
 ### lib/core/i18n/translations.dart
 
@@ -219,6 +222,14 @@
 | `class` | `class ThemePreference {` | L6 | The chosen theme: follow the phone, light or dark. Listen to it to rebuild. |
 | `function` | `static Future<void> load() async` | L11 | No docstring provided. |
 | `function` | `static Future<void> choose(ThemeMode choice) async` | L21 | No docstring provided. |
+
+### lib/data/database/turn_speed_preference.dart
+
+| Type | Name / Signature | Line | Description |
+| :--- | :--- | :--- | :--- |
+| `class` | `class TurnSpeedPreference {` | L18 | The chosen turn speed, kept between launches. |
+| `function` | `static Future<void> load() async` | L23 | No docstring provided. |
+| `function` | `static Future<void> choose(TurnSpeed speed) async` | L34 | No docstring provided. |
 
 ### lib/domain/models/cube_algorithm.dart
 
@@ -321,9 +332,9 @@
 
 | Type | Name / Signature | Line | Description |
 | :--- | :--- | :--- | :--- |
-| `function` | `void main() async` | L15 | No docstring provided. |
-| `class` | `class RubiksSolverApp extends StatelessWidget {` | L48 | Root Application Widget |
-| `function` | `Widget build(BuildContext context)` | L52 | No docstring provided. |
+| `function` | `void main() async` | L16 | No docstring provided. |
+| `class` | `class RubiksSolverApp extends StatelessWidget {` | L50 | Root Application Widget |
+| `function` | `Widget build(BuildContext context)` | L54 | No docstring provided. |
 
 ### lib/presentation/screens/algorithm_library_screen.dart
 
@@ -342,17 +353,17 @@
 
 | Type | Name / Signature | Line | Description |
 | :--- | :--- | :--- | :--- |
-| `class` | `class AlgorithmVisualizerScreen extends StatefulWidget {` | L14 | Full-Screen Interactive 3D Algorithm Visualizer and Step-by-Step Player Supports switching between Target Case Setup and Active Scrambled Cube |
-| `class` | `class _AlgorithmVisualizerScreenState extends State<AlgorithmVisualizerScreen> {` | L26 | No docstring provided. |
-| `function` | `void initState()` | L36 | No docstring provided. |
-| `function` | `void dispose()` | L42 | No docstring provided. |
-| `function` | `void _togglePlayPause()` | L47 | No docstring provided. |
-| `function` | `void _startPlaybackTimer()` | L60 | No docstring provided. |
-| `function` | `void _nextMove()` | L77 | No docstring provided. |
-| `function` | `void _prevMove()` | L83 | No docstring provided. |
-| `function` | `void _reset()` | L89 | No docstring provided. |
-| `function` | `String _getMoveExplanation(String move)` | L97 | No docstring provided. |
-| `function` | `Widget build(BuildContext context)` | L120 | No docstring provided. |
+| `class` | `class AlgorithmVisualizerScreen extends StatefulWidget {` | L15 | Full-Screen Interactive 3D Algorithm Visualizer and Step-by-Step Player Supports switching between Target Case Setup and Active Scrambled Cube |
+| `class` | `class _AlgorithmVisualizerScreenState extends State<AlgorithmVisualizerScreen> {` | L27 | No docstring provided. |
+| `function` | `void initState()` | L37 | No docstring provided. |
+| `function` | `void dispose()` | L43 | No docstring provided. |
+| `function` | `void _togglePlayPause()` | L48 | No docstring provided. |
+| `function` | `void _startPlaybackTimer()` | L61 | No docstring provided. |
+| `function` | `void _nextMove()` | L78 | No docstring provided. |
+| `function` | `void _prevMove()` | L84 | No docstring provided. |
+| `function` | `void _reset()` | L90 | No docstring provided. |
+| `function` | `String _getMoveExplanation(String move)` | L98 | No docstring provided. |
+| `function` | `Widget build(BuildContext context)` | L121 | No docstring provided. |
 
 ### lib/presentation/screens/camera_scanner_screen.dart
 
@@ -455,14 +466,14 @@
 
 | Type | Name / Signature | Line | Description |
 | :--- | :--- | :--- | :--- |
-| `class` | `class SettingsScreen extends StatefulWidget {` | L15 | Settings and Customization Screen |
-| `class` | `class _SettingsScreenState extends State<SettingsScreen> {` | L22 | No docstring provided. |
+| `class` | `class SettingsScreen extends StatefulWidget {` | L16 | Settings and Customization Screen |
+| `class` | `class _SettingsScreenState extends State<SettingsScreen> {` | L23 | No docstring provided. |
 | `function` | `void initState()` | L30 | No docstring provided. |
 | `function` | `Future<void> _loadSettings() async` | L35 | No docstring provided. |
 | `function` | `Future<void> _setActiveProfile(String profileId) async` | L51 | No docstring provided. |
 | `function` | `Future<void> _confirmClearScrambles() async` | L74 | No docstring provided. |
-| `function` | `Widget build(BuildContext context)` | L107 | No docstring provided. |
-| `function` | `Widget _buildSectionTitle(String title)` | L256 | No docstring provided. |
+| `function` | `Widget build(BuildContext context)` | L113 | No docstring provided. |
+| `function` | `Widget _buildSectionTitle(String title)` | L264 | No docstring provided. |
 
 ### lib/presentation/screens/solution_viewer_screen.dart
 
@@ -538,6 +549,16 @@
 | `class` | `class AlgorithmGuide extends StatelessWidget {` | L9 | The written walk-through of an algorithm: set up, recognise, turn, check. |
 | `function` | `Widget build(BuildContext context)` | L16 | No docstring provided. |
 
+### lib/presentation/widgets/algorithm_playback_bar.dart
+
+| Type | Name / Signature | Line | Description |
+| :--- | :--- | :--- | :--- |
+| `class` | `class MoveRibbon extends StatelessWidget {` | L6 | The row of moves of an algorithm. Tap one to jump to it; -1 is the setup. |
+| `function` | `Widget build(BuildContext context)` | L14 | No docstring provided. |
+| `function` | `Widget _pill(BuildContext context, int index, String label)` | L26 | No docstring provided. |
+| `class` | `class PlaybackBar extends StatelessWidget {` | L59 | Back, play or pause, forward and the playback speed. |
+| `function` | `Widget build(BuildContext context)` | L78 | No docstring provided. |
+
 ### lib/presentation/widgets/app_drawer.dart
 
 | Type | Name / Signature | Line | Description |
@@ -596,11 +617,11 @@
 | `class` | `class _Cube3DViewState extends State<Cube3DView> with SingleTickerProviderStateMixin {` | L39 | No docstring provided. |
 | `function` | `void initState()` | L48 | No docstring provided. |
 | `function` | `void didUpdateWidget(covariant Cube3DView oldWidget)` | L62 | No docstring provided. |
-| `function` | `static String _inverse(String move)` | L79 | No docstring provided. |
-| `function` | `void dispose()` | L85 | No docstring provided. |
-| `function` | `Map<CubeColor, List<CubeColor>> _getTransformedFacesAtStep()` | L91 | Compute animated facelet colors at current move step |
-| `function` | `CubeColor _notationToColor(String char)` | L134 | No docstring provided. |
-| `function` | `Widget build(BuildContext context)` | L147 | No docstring provided. |
+| `function` | `static String _inverse(String move)` | L82 | No docstring provided. |
+| `function` | `void dispose()` | L88 | No docstring provided. |
+| `function` | `Map<CubeColor, List<CubeColor>> _getTransformedFacesAtStep()` | L94 | Compute animated facelet colors at current move step |
+| `function` | `CubeColor _notationToColor(String char)` | L137 | No docstring provided. |
+| `function` | `Widget build(BuildContext context)` | L150 | No docstring provided. |
 
 ### lib/presentation/widgets/first_run_gate.dart
 
@@ -1199,6 +1220,13 @@
 | `function` | `test('translations keep every {value} of the English text', ()` | L60 | No docstring provided. |
 | `function` | `test('the chosen language is remembered', () async` | L66 | No docstring provided. |
 | `function` | `testWidgets('Arabic is shown right to left, the clock left to right', (tester) async` | L75 | No docstring provided. |
+
+### test/turn_speed_test.dart
+
+| Type | Name / Signature | Line | Description |
+| :--- | :--- | :--- | :--- |
+| `function` | `void main()` | L6 | No docstring provided. |
+| `function` | `test('the chosen turn speed is remembered', () async` | L7 | No docstring provided. |
 
 ### test/user_cube_verification_test.dart
 

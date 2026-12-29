@@ -5,6 +5,7 @@ import '../../domain/models/cube_algorithm.dart';
 import '../../domain/models/cube_color.dart';
 import '../state/scanner_provider.dart';
 import '../widgets/algorithm_guide.dart';
+import '../widgets/algorithm_playback_bar.dart';
 import '../widgets/cube_3d_view.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/i18n/translations.dart';
@@ -309,111 +310,23 @@ class _AlgorithmVisualizerScreenState extends State<AlgorithmVisualizerScreen> {
               ),
               const SizedBox(height: 12),
 
-              // Move Ribbon Selector
-              ltr(SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: Row(
-                  children: [
-                    // Start pill
-                    GestureDetector(
-                      onTap: () => setState(() => _currentMoveIndex = -1),
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                        margin: const EdgeInsets.only(right: 6),
-                        decoration: BoxDecoration(
-                          color: _currentMoveIndex == -1 ? context.accent : context.surface,
-                          borderRadius: BorderRadius.circular(8),
-                          border: Border.all(color: context.ink24),
-                        ),
-                        child: Text(tr("SETUP"), style: TextStyle(color: _currentMoveIndex == -1 ? context.onAccent : context.ink, fontSize: 11, fontWeight: FontWeight.bold)),
-                      ),
-                    ),
-                    ...List.generate(widget.algorithm.moves.length, (idx) {
-                      final move = widget.algorithm.moves[idx];
-                      final isCurrent = idx == _currentMoveIndex;
-                      final isPassed = idx < _currentMoveIndex;
-                      return GestureDetector(
-                        onTap: () => setState(() => _currentMoveIndex = idx),
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 8),
-                          margin: const EdgeInsets.only(right: 6),
-                          decoration: BoxDecoration(
-                            color: isCurrent
-                                ? context.accent
-                                : (isPassed ? context.surfaceHigh : context.surface),
-                            borderRadius: BorderRadius.circular(8),
-                            border: Border.all(
-                              color: isCurrent ? context.ink : (isPassed ? context.accent.withOpacity(0.3) : context.ink12),
-                            ),
-                          ),
-                          child: Text(
-                            move,
-                            style: TextStyle(
-                              color: isCurrent ? context.onAccent : context.ink,
-                              fontWeight: FontWeight.bold,
-                              fontSize: 13,
-                              fontFamily: 'monospace',
-                            ),
-                          ),
-                        ),
-                      );
-                    }),
-                  ],
-                ),
-              )),
+              MoveRibbon(
+                moves: widget.algorithm.moves,
+                currentIndex: _currentMoveIndex,
+                onSelected: (index) => setState(() => _currentMoveIndex = index),
+              ),
               const SizedBox(height: 14),
-
-              // Playback Control Bar
-              ltr(Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  IconButton(
-                    icon: Icon(Icons.skip_previous_rounded, color: context.ink, size: 28),
-                    onPressed: _prevMove,
-                  ),
-                  const SizedBox(width: 8),
-                  ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: context.accent,
-                      shape: const CircleBorder(),
-                      padding: const EdgeInsets.all(14),
-                    ),
-                    onPressed: _togglePlayPause,
-                    child: Icon(_isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded, color: context.onAccent, size: 28),
-                  ),
-                  const SizedBox(width: 8),
-                  IconButton(
-                    icon: Icon(Icons.skip_next_rounded, color: context.ink, size: 28),
-                    onPressed: _nextMove,
-                  ),
-                  const SizedBox(width: 14),
-                  PopupMenuButton<double>(
-                    initialValue: _playbackSpeed,
-                    tooltip: tr("Playback Speed"),
-                    onSelected: (s) {
-                      setState(() => _playbackSpeed = s);
-                      if (_isPlaying) _startPlaybackTimer();
-                    },
-                    itemBuilder: (_) => [
-                      PopupMenuItem(value: 0.5, child: Text(tr("0.5x (Slow)"))),
-                      PopupMenuItem(value: 1.0, child: Text(tr("1.0x (Normal)"))),
-                      PopupMenuItem(value: 2.0, child: Text(tr("2.0x (Fast)"))),
-                    ],
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                      decoration: BoxDecoration(
-                        color: context.surface,
-                        borderRadius: BorderRadius.circular(8),
-                        border: Border.all(color: context.ink24),
-                      ),
-                      child: Text(
-                        "${_playbackSpeed}x",
-                        style: TextStyle(color: context.accent, fontWeight: FontWeight.bold, fontSize: 12),
-                      ),
-                    ),
-                  ),
-                ],
-              )),
+              PlaybackBar(
+                isPlaying: _isPlaying,
+                speed: _playbackSpeed,
+                onPrevious: _prevMove,
+                onPlayPause: _togglePlayPause,
+                onNext: _nextMove,
+                onSpeed: (speed) {
+                  setState(() => _playbackSpeed = speed);
+                  if (_isPlaying) _startPlaybackTimer();
+                },
+              ),
               const SizedBox(height: 16),
 
               AlgorithmGuide(

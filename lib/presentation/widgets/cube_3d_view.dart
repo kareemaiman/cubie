@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:cuber/cuber.dart' as c;
-import '../../core/config/app_config.dart';
+import '../../data/database/turn_speed_preference.dart';
 import '../../domain/models/cube_color.dart';
 import 'cube_3d_painter.dart';
 
@@ -49,7 +49,7 @@ class _Cube3DViewState extends State<Cube3DView> with SingleTickerProviderStateM
     super.initState();
     _turnController = AnimationController(
       vsync: this,
-      duration: Duration(milliseconds: AppConfig.getInt('turn_animation_ms')),
+      duration: TurnSpeedPreference.current.duration,
     );
     _turnAnimation = CurvedAnimation(
       parent: _turnController,
@@ -73,7 +73,10 @@ class _Cube3DViewState extends State<Cube3DView> with SingleTickerProviderStateM
     } else if (to == from - 1 && from >= 0 && from < widget.moves.length) {
       _animatedMove = _inverse(widget.moves[from]);
     }
-    if (_animatedMove != null) _turnController.forward(from: 0.0);
+    if (_animatedMove != null) {
+      _turnController.duration = TurnSpeedPreference.current.duration;
+      _turnController.forward(from: 0.0);
+    }
   }
 
   static String _inverse(String move) {

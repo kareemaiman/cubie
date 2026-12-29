@@ -73,7 +73,7 @@ graph TD
 - [x] Safe Camera Hardware Lifecycle & Seamless Stream Resume (`_navigateWithCameraPause` in `CameraScannerScreen`).
 - [x] Navigation Drawer (`AppDrawer`) for clean tool hierarchy, categorized navigation, and zero AppBar overflow.
 - [x] Dedicated Settings & Preferences Screen (`SettingsScreen`) with active profile switching and SQLite data management.
-- [x] 100% clean test suite execution (146 passing unit, widget, and integration tests).
+- [x] 100% clean test suite execution (147 passing unit, widget, and integration tests).
 
 - [x] [TASK-10] Center square locked to the target face; brightness-independent color reading, multi-frame smoothing, center-referenced correction after the sixth face, and calibration that samples the camera.
 - [x] [TASK-01] Animated onboarding guide matching the app, shown on first launch (`FirstRunGate`).

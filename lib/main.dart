@@ -8,6 +8,7 @@ import 'core/theme/app_theme.dart';
 import 'core/i18n/translations.dart';
 import 'core/utils/logger.dart';
 import 'data/database/language_preference.dart';
+import 'data/database/turn_speed_preference.dart';
 import 'data/database/theme_preference.dart';
 import 'presentation/widgets/first_run_gate.dart';
 import 'presentation/state/scanner_provider.dart';
@@ -38,6 +39,7 @@ void main() async {
 
   await loadAppData(rootBundle.loadString);
   await ThemePreference.load();
+  await TurnSpeedPreference.load();
   await Translations.load();
   await LanguagePreference.load();
   AppLogger.info('App initialized successfully');

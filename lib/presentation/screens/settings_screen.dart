@@ -5,6 +5,7 @@ import '../../core/utils/logger.dart';
 import '../../data/database/database_helper.dart';
 import '../../data/database/language_preference.dart';
 import '../../data/database/theme_preference.dart';
+import '../../data/database/turn_speed_preference.dart';
 import '../../domain/models/cube_color.dart';
 import '../state/scanner_provider.dart';
 import 'color_calibration_screen.dart';
@@ -24,7 +25,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
   List<Map<String, dynamic>> _profiles = [];
   String? _activeProfileId;
   bool _isLoading = true;
-  String _animationSpeed = "Normal";
 
   @override
   void initState() {
@@ -103,6 +103,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
     }
   }
 
+  static String _speedName(TurnSpeed speed) => switch (speed) {
+        TurnSpeed.fast => 'Fast',
+        TurnSpeed.normal => 'Normal',
+        TurnSpeed.slow => 'Slow',
+      };
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -166,19 +172,21 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       children: [
                         ListTile(
                           title: Text(tr('Slice Turn Animation Speed'), style: TextStyle(color: context.ink)),
-                          subtitle: Text(tr(_animationSpeed), style: TextStyle(color: context.accent, fontSize: 12)),
-                          trailing: DropdownButton<String>(
-                            value: _animationSpeed,
+                          subtitle: Text(tr(_speedName(TurnSpeedPreference.current)), style: TextStyle(color: context.accent, fontSize: 12)),
+                          trailing: DropdownButton<TurnSpeed>(
+                            value: TurnSpeedPreference.current,
                             dropdownColor: context.surface,
                             style: TextStyle(color: context.ink),
                             underline: const SizedBox(),
                             items: [
-                              DropdownMenuItem(value: 'Fast', child: Text(tr('Fast (180ms)'))),
-                              DropdownMenuItem(value: 'Normal', child: Text(tr('Normal (320ms)'))),
-                              DropdownMenuItem(value: 'Slow', child: Text(tr('Slow (600ms)'))),
+                              DropdownMenuItem(value: TurnSpeed.fast, child: Text(tr('Fast (180ms)'))),
+                              DropdownMenuItem(value: TurnSpeed.normal, child: Text(tr('Normal (320ms)'))),
+                              DropdownMenuItem(value: TurnSpeed.slow, child: Text(tr('Slow (600ms)'))),
                             ],
-                            onChanged: (val) {
-                              if (val != null) setState(() => _animationSpeed = val);
+                            onChanged: (val) async {
+                              if (val == null) return;
+                              await TurnSpeedPreference.choose(val);
+                              if (mounted) setState(() {});
                             },
                           ),
                         ),

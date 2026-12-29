@@ -10,10 +10,10 @@ Visitors can install Cubie directly without needing Flutter installed or compili
 
 | Architecture | Device Type | Direct Download Link |
 | :--- | :--- | :--- |
-| **ARM64-v8a** *(Recommended)* | Modern Android Phones (64-bit) | [📥 Download `cubie-solver-v1.2.0-arm64.apk`](releases/cubie-solver-v1.2.0-arm64.apk?raw=true) |
-| **ARMv7** | Older Android Devices (32-bit) | [📥 Download `cubie-solver-v1.2.0-armv7.apk`](releases/cubie-solver-v1.2.0-armv7.apk?raw=true) |
+| **ARM64-v8a** *(Recommended)* | Modern Android Phones (64-bit) | [📥 Download `cubie-solver-v1.2.1-arm64.apk`](releases/cubie-solver-v1.2.1-arm64.apk?raw=true) |
+| **ARMv7** | Older Android Devices (32-bit) | [📥 Download `cubie-solver-v1.2.1-armv7.apk`](releases/cubie-solver-v1.2.1-armv7.apk?raw=true) |
 
-> **New in 1.2.0:** speedcubing timer, light theme and Arabic. It installs over 1.1.1.
+> **1.2.1:** the phone's navigation buttons no longer cover Settings, the menu or saved cubes, and the calibrated profile name is in Arabic. It installs over 1.1.1 and 1.2.0.
 >
 > **Upgrading from 1.1.0 or earlier:** releases from 1.1.1 on are signed with a new key, so uninstall the old app first. This erases its saved scrambles and calibration.
 

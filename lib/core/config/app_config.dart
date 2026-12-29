@@ -8,7 +8,7 @@ class AppConfig {
   /// Default fallback configuration
   static final Map<String, dynamic> _defaults = {
     "app_name": "Cubie",
-    "version": "1.2.0",
+    "version": "1.2.1",
     "max_solver_moves": 30,
     "max_pathfinding_steps": 40000,
     "solver_timeout_ms": 2000,

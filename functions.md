@@ -105,6 +105,7 @@
 - [test/poor_lighting_scan_test.dart](#testpoor_lighting_scan_testdart)
 - [test/saved_scramble_database_test.dart](#testsaved_scramble_database_testdart)
 - [test/scanner_provider_test.dart](#testscanner_provider_testdart)
+- [test/screen_edges_test.dart](#testscreen_edges_testdart)
 - [test/speedcubing_timer_test.dart](#testspeedcubing_timer_testdart)
 - [test/step_zero_solution_viewer_test.dart](#teststep_zero_solution_viewer_testdart)
 - [test/theme_test.dart](#testtheme_testdart)
@@ -461,7 +462,7 @@
 | `function` | `Future<void> _setActiveProfile(String profileId) async` | L51 | No docstring provided. |
 | `function` | `Future<void> _confirmClearScrambles() async` | L74 | No docstring provided. |
 | `function` | `Widget build(BuildContext context)` | L107 | No docstring provided. |
-| `function` | `Widget _buildSectionTitle(String title)` | L254 | No docstring provided. |
+| `function` | `Widget _buildSectionTitle(String title)` | L256 | No docstring provided. |
 
 ### lib/presentation/screens/solution_viewer_screen.dart
 
@@ -544,8 +545,8 @@
 | `class` | `class AppDrawer extends StatelessWidget {` | L15 | Navigation Drawer organizing application features and tools |
 | `function` | `void _navigate(BuildContext context, Widget screen)` | L23 | No docstring provided. |
 | `function` | `Widget build(BuildContext context)` | L33 | No docstring provided. |
-| `function` | `Widget _buildHeader(BuildContext context)` | L119 | No docstring provided. |
-| `function` | `Widget _buildSectionHeader(BuildContext context, String title)` | L149 | No docstring provided. |
+| `function` | `Widget _buildHeader(BuildContext context)` | L120 | No docstring provided. |
+| `function` | `Widget _buildSectionHeader(BuildContext context, String title)` | L150 | No docstring provided. |
 
 ### lib/presentation/widgets/calibration_complete_dialog.dart
 
@@ -1147,6 +1148,14 @@
 | `function` | `test("Saving 6 faces triggers validation and solver execution for scrambled cube", () async` | L19 | No docstring provided. |
 | `function` | `test("Resetting scan clears progress back to step 0", ()` | L47 | No docstring provided. |
 | `function` | `test("Setting 6-center scheme derives adjacents automatically for all faces", ()` | L57 | No docstring provided. |
+
+### test/screen_edges_test.dart
+
+| Type | Name / Signature | Line | Description |
+| :--- | :--- | :--- | :--- |
+| `function` | `void main()` | L12 | No docstring provided. |
+| `function` | `testWidgets('settings end above the navigation buttons', (tester) async` | L13 | No docstring provided. |
+| `function` | `test('the name given to a calibrated profile has a translation', ()` | L32 | No docstring provided. |
 
 ### test/speedcubing_timer_test.dart
 

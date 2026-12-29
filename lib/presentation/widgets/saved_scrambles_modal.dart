@@ -150,146 +150,149 @@ class _SavedScramblesModalState extends State<SavedScramblesModal> {
           topRight: Radius.circular(24),
         ),
       ),
-      child: Column(
-        children: [
-          // Header Bar
-          Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              border: Border(bottom: BorderSide(color: context.ink10)),
-            ),
-            child: Row(
-              children: [
-                Icon(Icons.bookmark_rounded, color: context.accent, size: 24),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Text(
-                    tr("Saved Cube States & Presets"),
-                    style: TextStyle(color: context.ink, fontSize: 16, fontWeight: FontWeight.bold),
+      child: SafeArea(
+        top: false,
+        child: Column(
+          children: [
+            // Header Bar
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                border: Border(bottom: BorderSide(color: context.ink10)),
+              ),
+              child: Row(
+                children: [
+                  Icon(Icons.bookmark_rounded, color: context.accent, size: 24),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      tr("Saved Cube States & Presets"),
+                      style: TextStyle(color: context.ink, fontSize: 16, fontWeight: FontWeight.bold),
+                    ),
                   ),
-                ),
-                IconButton(
-                  icon: Icon(Icons.close, color: context.ink54),
-                  onPressed: () => Navigator.of(context).pop(),
-                ),
-              ],
+                  IconButton(
+                    icon: Icon(Icons.close, color: context.ink54),
+                    onPressed: () => Navigator.of(context).pop(),
+                  ),
+                ],
+              ),
             ),
-          ),
 
-          // Save Current Scramble Input Row
-          Container(
-            padding: const EdgeInsets.all(14),
-            color: context.surface,
-            child: Row(
-              children: [
-                Expanded(
-                  child: TextField(
-                    controller: _nameController,
-                    style: TextStyle(color: context.ink, fontSize: 13.5),
-                    decoration: InputDecoration(
-                      hintText: tr("Save current cube name (e.g. Scramble #1)..."),
-                      hintStyle: TextStyle(color: context.ink38, fontSize: 12),
-                      filled: true,
-                      fillColor: context.surfaceHigh,
-                      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(10),
-                        borderSide: BorderSide.none,
+            // Save Current Scramble Input Row
+            Container(
+              padding: const EdgeInsets.all(14),
+              color: context.surface,
+              child: Row(
+                children: [
+                  Expanded(
+                    child: TextField(
+                      controller: _nameController,
+                      style: TextStyle(color: context.ink, fontSize: 13.5),
+                      decoration: InputDecoration(
+                        hintText: tr("Save current cube name (e.g. Scramble #1)..."),
+                        hintStyle: TextStyle(color: context.ink38, fontSize: 12),
+                        filled: true,
+                        fillColor: context.surfaceHigh,
+                        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(10),
+                          borderSide: BorderSide.none,
+                        ),
                       ),
                     ),
                   ),
-                ),
-                const SizedBox(width: 10),
-                ElevatedButton.icon(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: context.success,
-                    foregroundColor: context.onAccent,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                  const SizedBox(width: 10),
+                  ElevatedButton.icon(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: context.success,
+                      foregroundColor: context.onAccent,
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                    ),
+                    icon: const Icon(Icons.save_rounded, size: 16),
+                    label: Text(tr("SAVE"), style: TextStyle(fontWeight: FontWeight.bold)),
+                    onPressed: () => _saveCurrentCube(scanner),
                   ),
-                  icon: const Icon(Icons.save_rounded, size: 16),
-                  label: Text(tr("SAVE"), style: TextStyle(fontWeight: FontWeight.bold)),
-                  onPressed: () => _saveCurrentCube(scanner),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
 
-          // Scrambles & Presets List
-          Expanded(
-            child: _isLoading
-                ? Center(child: CircularProgressIndicator(color: context.accent))
-                : ListView.builder(
-                    padding: const EdgeInsets.all(12),
-                    itemCount: _scrambles.length,
-                    itemBuilder: (context, idx) {
-                      final item = _scrambles[idx];
-                      return Container(
-                        margin: const EdgeInsets.only(bottom: 8),
-                        decoration: BoxDecoration(
-                          color: context.surfaceHigh,
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(
-                            color: item.isPreset ? context.accent.withOpacity(0.4) : context.ink12,
-                          ),
-                        ),
-                        child: ListTile(
-                          leading: CircleAvatar(
-                            backgroundColor: item.isPreset ? context.accent.withOpacity(0.2) : context.accent.withOpacity(0.2),
-                            child: Icon(
-                              item.isPreset ? Icons.auto_awesome_rounded : Icons.view_in_ar_rounded,
-                              color: item.isPreset ? context.accent : context.accent,
-                              size: 20,
+            // Scrambles & Presets List
+            Expanded(
+              child: _isLoading
+                  ? Center(child: CircularProgressIndicator(color: context.accent))
+                  : ListView.builder(
+                      padding: const EdgeInsets.all(12),
+                      itemCount: _scrambles.length,
+                      itemBuilder: (context, idx) {
+                        final item = _scrambles[idx];
+                        return Container(
+                          margin: const EdgeInsets.only(bottom: 8),
+                          decoration: BoxDecoration(
+                            color: context.surfaceHigh,
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(
+                              color: item.isPreset ? context.accent.withOpacity(0.4) : context.ink12,
                             ),
                           ),
-                          title: Row(
-                            children: [
-                              Expanded(
-                                child: Text(
-                                  tr(item.name),
-                                  style: TextStyle(color: context.ink, fontWeight: FontWeight.bold, fontSize: 14),
-                                ),
+                          child: ListTile(
+                            leading: CircleAvatar(
+                              backgroundColor: item.isPreset ? context.accent.withOpacity(0.2) : context.accent.withOpacity(0.2),
+                              child: Icon(
+                                item.isPreset ? Icons.auto_awesome_rounded : Icons.view_in_ar_rounded,
+                                color: item.isPreset ? context.accent : context.accent,
+                                size: 20,
                               ),
-                              if (item.isPreset)
-                                Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                                  decoration: BoxDecoration(
-                                    color: context.accent.withOpacity(0.2),
-                                    borderRadius: BorderRadius.circular(4),
-                                  ),
+                            ),
+                            title: Row(
+                              children: [
+                                Expanded(
                                   child: Text(
-                                    tr("PRESET"),
-                                    style: TextStyle(color: context.accent, fontSize: 9, fontWeight: FontWeight.w900),
+                                    tr(item.name),
+                                    style: TextStyle(color: context.ink, fontWeight: FontWeight.bold, fontSize: 14),
                                   ),
                                 ),
-                            ],
-                          ),
-                          subtitle: Text(
-                            item.isPreset ? tr("Famous Rubik's Cube benchmark scramble") : tr('Saved on {date}', {'date': '${item.createdAt.month}/${item.createdAt.day} ${item.createdAt.hour}:${item.createdAt.minute.toString().padLeft(2, '0')}'}),
-                            style: TextStyle(color: context.ink54, fontSize: 11),
-                          ),
-                          trailing: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              IconButton(
-                                icon: Icon(Icons.file_download_rounded, color: context.success),
-                                tooltip: tr("Load into Scanner"),
-                                onPressed: () => _loadIntoScanner(item, scanner),
-                              ),
-                              if (!item.isPreset)
+                                if (item.isPreset)
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                    decoration: BoxDecoration(
+                                      color: context.accent.withOpacity(0.2),
+                                      borderRadius: BorderRadius.circular(4),
+                                    ),
+                                    child: Text(
+                                      tr("PRESET"),
+                                      style: TextStyle(color: context.accent, fontSize: 9, fontWeight: FontWeight.w900),
+                                    ),
+                                  ),
+                              ],
+                            ),
+                            subtitle: Text(
+                              item.isPreset ? tr("Famous Rubik's Cube benchmark scramble") : tr('Saved on {date}', {'date': '${item.createdAt.month}/${item.createdAt.day} ${item.createdAt.hour}:${item.createdAt.minute.toString().padLeft(2, '0')}'}),
+                              style: TextStyle(color: context.ink54, fontSize: 11),
+                            ),
+                            trailing: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
                                 IconButton(
-                                  icon: const Icon(Icons.delete_outline_rounded, color: Colors.redAccent, size: 20),
-                                  tooltip: tr("Delete Scramble"),
-                                  onPressed: () => _deleteScramble(item.id),
+                                  icon: Icon(Icons.file_download_rounded, color: context.success),
+                                  tooltip: tr("Load into Scanner"),
+                                  onPressed: () => _loadIntoScanner(item, scanner),
                                 ),
-                            ],
+                                if (!item.isPreset)
+                                  IconButton(
+                                    icon: const Icon(Icons.delete_outline_rounded, color: Colors.redAccent, size: 20),
+                                    tooltip: tr("Delete Scramble"),
+                                    onPressed: () => _deleteScramble(item.id),
+                                  ),
+                              ],
+                            ),
                           ),
-                        ),
-                      );
-                    },
-                  ),
-          ),
-        ],
+                        );
+                      },
+                    ),
+            ),
+          ],
+        ),
       ),
     );
   }

@@ -5,7 +5,6 @@
  "1 solid solved bar on back; 3 edges need counter-clockwise rotation.": "شريط محلول كامل في الخلف، وثلاث حواف تحتاج دورانًا عكس عقارب الساعة.",
  "1. Hold the cube": "1. أمسك المكعب",
  "1.0x (Normal)": "1.0x (عادي)",
- "{n} s inspection": "فحص {n} ثانية",
  "18-move adjacent swap preserving a full 1x3 bar.": "تبديل متجاور من 18 حركة يحافظ على شريط 1x3 كامل.",
  "1x2 2x2 corner-edge block on top-front-left.": "كتلة زاوية وحافة في أعلى الأمام يسارًا.",
  "2-Look OLL": "OLL بنظرتين",
@@ -71,6 +70,7 @@
  "CAPTURE FACE": "التقاط الوجه",
  "COLOR CALIBRATION PROFILES": "ملفات معايرة الألوان",
  "COMPLETE & SOLVE": "إنهاء وحل",
+ "Calibrated Physical Cube": "مكعبي المُعاير",
  "Calibration Complete!": "اكتملت المعايرة!",
  "Camera access error: {error}": "تعذّر الوصول إلى الكاميرا: {error}",
  "Cancel": "إلغاء",
@@ -480,6 +480,7 @@
  "{color} on top": "ال{color} للأعلى",
  "{name}, {side} side facing you": "{name}، الجانب {side} نحوك",
  "{n} moves": "{n} حركة",
+ "{n} s inspection": "فحص {n} ثانية",
  "{side} ({color})": "{side} ({color})",
  "{side} ({color}) face": "الوجه {side} ({color})",
  "{top} on top, {front} facing you. Do not turn the whole cube until you finish.": "اللون ال{top} للأعلى واللون ال{front} نحوك. لا تقلب المكعب كله حتى تنتهي."

@@ -64,7 +64,7 @@ lib/
 - [x] Build interactive 2D/3D move visualization and step player.
 
 ### Phase 5: Verification & Polish
-- [x] Execute manual test suite (`manual_tests.csv`) and automated tests (133/133 passing).
+- [x] Execute manual test suite (`manual_tests.csv`) and automated tests (146/146 passing).
 - [x] Ensure all code files remain strictly under 400 lines (modular architecture).
 - [x] Regenerate `functions.md` and update `code_wiki.md`.
 

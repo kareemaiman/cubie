@@ -112,142 +112,144 @@ class _SettingsScreenState extends State<SettingsScreen> {
         elevation: 2,
         title: Text(tr('Settings & Preferences'), style: TextStyle(fontWeight: FontWeight.bold)),
       ),
-      body: _isLoading
-          ? Center(child: CircularProgressIndicator(color: context.accent))
-          : ListView(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-              children: [
-                _buildSectionTitle(tr('COLOR CALIBRATION PROFILES')),
-                Card(
-                  color: context.surface,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                  child: Column(
-                    children: [
-                      ..._profiles.map((p) {
-                        final id = p['id'] as String;
-                        final name = p['profile_name'] as String;
-                        final isActive = id == _activeProfileId;
-                        return RadioListTile<String>(
-                          value: id,
-                          groupValue: _activeProfileId,
-                          activeColor: context.accent,
-                          title: Text(tr(name), style: TextStyle(color: context.ink, fontWeight: FontWeight.w600)),
-                          subtitle: Text(
-                            isActive ? tr('Currently active profile') : tr('Tap to activate'),
-                            style: TextStyle(color: isActive ? context.accent : context.ink38, fontSize: 12),
-                          ),
-                          onChanged: (val) {
-                            if (val != null) _setActiveProfile(val);
-                          },
-                        );
-                      }).toList(),
-                      Divider(color: context.ink10),
-                      ListTile(
-                        leading: Icon(Icons.add_circle_outline_rounded, color: context.accent),
-                        title: Text(tr('Create New Calibration Profile'), style: TextStyle(color: context.ink)),
-                        trailing: Icon(Icons.arrow_forward_ios_rounded, color: context.ink38, size: 14),
-                        onTap: () async {
-                          await Navigator.of(context).push(
-                            MaterialPageRoute(builder: (_) => const ColorCalibrationScreen()),
+      body: SafeArea(
+        child: _isLoading
+            ? Center(child: CircularProgressIndicator(color: context.accent))
+            : ListView(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                children: [
+                  _buildSectionTitle(tr('COLOR CALIBRATION PROFILES')),
+                  Card(
+                    color: context.surface,
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    child: Column(
+                      children: [
+                        ..._profiles.map((p) {
+                          final id = p['id'] as String;
+                          final name = p['profile_name'] as String;
+                          final isActive = id == _activeProfileId;
+                          return RadioListTile<String>(
+                            value: id,
+                            groupValue: _activeProfileId,
+                            activeColor: context.accent,
+                            title: Text(tr(name), style: TextStyle(color: context.ink, fontWeight: FontWeight.w600)),
+                            subtitle: Text(
+                              isActive ? tr('Currently active profile') : tr('Tap to activate'),
+                              style: TextStyle(color: isActive ? context.accent : context.ink38, fontSize: 12),
+                            ),
+                            onChanged: (val) {
+                              if (val != null) _setActiveProfile(val);
+                            },
                           );
-                          await _loadSettings();
-                        },
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 18),
-                _buildSectionTitle(tr('SOLVER & 3D ANIMATION')),
-                Card(
-                  color: context.surface,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                  child: Column(
-                    children: [
-                      ListTile(
-                        title: Text(tr('Slice Turn Animation Speed'), style: TextStyle(color: context.ink)),
-                        subtitle: Text(tr(_animationSpeed), style: TextStyle(color: context.accent, fontSize: 12)),
-                        trailing: DropdownButton<String>(
-                          value: _animationSpeed,
-                          dropdownColor: context.surface,
-                          style: TextStyle(color: context.ink),
-                          underline: const SizedBox(),
-                          items: [
-                            DropdownMenuItem(value: 'Fast', child: Text(tr('Fast (180ms)'))),
-                            DropdownMenuItem(value: 'Normal', child: Text(tr('Normal (320ms)'))),
-                            DropdownMenuItem(value: 'Slow', child: Text(tr('Slow (600ms)'))),
-                          ],
-                          onChanged: (val) {
-                            if (val != null) setState(() => _animationSpeed = val);
+                        }).toList(),
+                        Divider(color: context.ink10),
+                        ListTile(
+                          leading: Icon(Icons.add_circle_outline_rounded, color: context.accent),
+                          title: Text(tr('Create New Calibration Profile'), style: TextStyle(color: context.ink)),
+                          trailing: Icon(Icons.arrow_forward_ios_rounded, color: context.ink38, size: 14),
+                          onTap: () async {
+                            await Navigator.of(context).push(
+                              MaterialPageRoute(builder: (_) => const ColorCalibrationScreen()),
+                            );
+                            await _loadSettings();
                           },
                         ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 18),
-                _buildSectionTitle(tr('DATABASE & DATA MANAGEMENT')),
-                Card(
-                  color: context.surface,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                  child: Column(
-                    children: [
-                      ListTile(
-                        leading: const Icon(Icons.delete_sweep_rounded, color: Colors.redAccent),
-                        title: Text(tr('Clear Custom Saved Scrambles'), style: TextStyle(color: Colors.redAccent)),
-                        subtitle: Text(tr('Removes all user saved scrambles from SQLite'), style: TextStyle(color: context.ink38, fontSize: 12)),
-                        onTap: _confirmClearScrambles,
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 18),
-                _buildSectionTitle(tr('LANGUAGE')),
-                Card(
-                  child: Padding(
-                    padding: const EdgeInsets.all(12),
-                    child: SegmentedButton<String>(
-                      segments: [
-                        ButtonSegment(value: '', label: Text(tr('System'))),
-                        const ButtonSegment(value: 'en', label: Text('English')),
-                        const ButtonSegment(value: 'ar', label: Text('العربية')),
                       ],
-                      selected: {LanguagePreference.locale.value?.languageCode ?? ''},
-                      onSelectionChanged: (choice) async {
-                        await LanguagePreference.choose(choice.first.isEmpty ? null : Locale(choice.first));
-                        if (mounted) setState(() {});
-                      },
                     ),
                   ),
-                ),
-                const SizedBox(height: 18),
-                _buildSectionTitle(tr('APPEARANCE')),
-                Card(
-                  child: Padding(
-                    padding: const EdgeInsets.all(12),
-                    child: ValueListenableBuilder<ThemeMode>(
-                      valueListenable: ThemePreference.mode,
-                      builder: (context, mode, _) => SegmentedButton<ThemeMode>(
+                  const SizedBox(height: 18),
+                  _buildSectionTitle(tr('SOLVER & 3D ANIMATION')),
+                  Card(
+                    color: context.surface,
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    child: Column(
+                      children: [
+                        ListTile(
+                          title: Text(tr('Slice Turn Animation Speed'), style: TextStyle(color: context.ink)),
+                          subtitle: Text(tr(_animationSpeed), style: TextStyle(color: context.accent, fontSize: 12)),
+                          trailing: DropdownButton<String>(
+                            value: _animationSpeed,
+                            dropdownColor: context.surface,
+                            style: TextStyle(color: context.ink),
+                            underline: const SizedBox(),
+                            items: [
+                              DropdownMenuItem(value: 'Fast', child: Text(tr('Fast (180ms)'))),
+                              DropdownMenuItem(value: 'Normal', child: Text(tr('Normal (320ms)'))),
+                              DropdownMenuItem(value: 'Slow', child: Text(tr('Slow (600ms)'))),
+                            ],
+                            onChanged: (val) {
+                              if (val != null) setState(() => _animationSpeed = val);
+                            },
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 18),
+                  _buildSectionTitle(tr('DATABASE & DATA MANAGEMENT')),
+                  Card(
+                    color: context.surface,
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    child: Column(
+                      children: [
+                        ListTile(
+                          leading: const Icon(Icons.delete_sweep_rounded, color: Colors.redAccent),
+                          title: Text(tr('Clear Custom Saved Scrambles'), style: TextStyle(color: Colors.redAccent)),
+                          subtitle: Text(tr('Removes all user saved scrambles from SQLite'), style: TextStyle(color: context.ink38, fontSize: 12)),
+                          onTap: _confirmClearScrambles,
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 18),
+                  _buildSectionTitle(tr('LANGUAGE')),
+                  Card(
+                    child: Padding(
+                      padding: const EdgeInsets.all(12),
+                      child: SegmentedButton<String>(
                         segments: [
-                          ButtonSegment(value: ThemeMode.system, label: Text(tr('System'))),
-                          ButtonSegment(value: ThemeMode.light, label: Text(tr('Light'))),
-                          ButtonSegment(value: ThemeMode.dark, label: Text(tr('Dark'))),
+                          ButtonSegment(value: '', label: Text(tr('System'))),
+                          const ButtonSegment(value: 'en', label: Text('English')),
+                          const ButtonSegment(value: 'ar', label: Text('العربية')),
                         ],
-                        selected: {mode},
-                        onSelectionChanged: (choice) => ThemePreference.choose(choice.first),
+                        selected: {LanguagePreference.locale.value?.languageCode ?? ''},
+                        onSelectionChanged: (choice) async {
+                          await LanguagePreference.choose(choice.first.isEmpty ? null : Locale(choice.first));
+                          if (mounted) setState(() {});
+                        },
                       ),
                     ),
                   ),
-                ),
-                const SizedBox(height: 24),
-                Center(
-                  child: Text(
-                    tr('Cubie Solver v{version} • Two-Phase Kociemba Engine', {'version': AppConfig.getString('version')}),
-                    style: TextStyle(color: context.ink24, fontSize: 12),
+                  const SizedBox(height: 18),
+                  _buildSectionTitle(tr('APPEARANCE')),
+                  Card(
+                    child: Padding(
+                      padding: const EdgeInsets.all(12),
+                      child: ValueListenableBuilder<ThemeMode>(
+                        valueListenable: ThemePreference.mode,
+                        builder: (context, mode, _) => SegmentedButton<ThemeMode>(
+                          segments: [
+                            ButtonSegment(value: ThemeMode.system, label: Text(tr('System'))),
+                            ButtonSegment(value: ThemeMode.light, label: Text(tr('Light'))),
+                            ButtonSegment(value: ThemeMode.dark, label: Text(tr('Dark'))),
+                          ],
+                          selected: {mode},
+                          onSelectionChanged: (choice) => ThemePreference.choose(choice.first),
+                        ),
+                      ),
+                    ),
                   ),
-                ),
-                const SizedBox(height: 16),
-              ],
-            ),
+                  const SizedBox(height: 24),
+                  Center(
+                    child: Text(
+                      tr('Cubie Solver v{version} • Two-Phase Kociemba Engine', {'version': AppConfig.getString('version')}),
+                      style: TextStyle(color: context.ink24, fontSize: 12),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                ],
+              ),
+      ),
     );
   }
 

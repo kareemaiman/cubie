@@ -34,7 +34,8 @@ class AppDrawer extends StatelessWidget {
     return Drawer(
       backgroundColor: context.bg,
       child: ListView(
-        padding: EdgeInsets.zero,
+        // Keeps the last entry above the phone's navigation buttons
+        padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom),
         children: [
           _buildHeader(context),
           _buildSectionHeader(context, tr('SCANNING & CUBE SETUP')),

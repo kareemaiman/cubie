@@ -3,6 +3,7 @@ import '../../domain/models/cube_algorithm.dart';
 import '../../domain/repositories/algorithm_repository.dart';
 import '../widgets/algorithm_card_widget.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/i18n/translations.dart';
 
 /// Algorithm Library & CFOP Learning Hub Screen
 /// Allows browsing algorithms across Beginner, Intermediate, and Advanced tiers with rich 3D visualization.
@@ -43,10 +44,10 @@ class _AlgorithmLibraryScreenState extends State<AlgorithmLibraryScreen> with Si
     if (_searchQuery.trim().isNotEmpty) {
       final q = _searchQuery.trim().toLowerCase();
       list = list.where((a) =>
-        a.name.toLowerCase().contains(q) ||
+        (a.name.toLowerCase().contains(q) || tr(a.name).contains(q)) ||
         a.moveSequenceString.toLowerCase().contains(q) ||
-        a.category.toLowerCase().contains(q) ||
-        a.description.toLowerCase().contains(q)
+        (a.category.toLowerCase().contains(q) || tr(a.category).contains(q)) ||
+        (a.description.toLowerCase().contains(q) || tr(a.description).contains(q))
       ).toList();
     }
     return list;
@@ -55,23 +56,23 @@ class _AlgorithmLibraryScreenState extends State<AlgorithmLibraryScreen> with Si
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppTheme.background,
+      backgroundColor: context.bg,
       appBar: AppBar(
         toolbarHeight: 68,
         elevation: 2,
-        title: const Text("Algorithm Hub & CFOP", style: TextStyle(fontWeight: FontWeight.bold)),
+        title: Text(tr("Algorithm Hub & CFOP"), style: TextStyle(fontWeight: FontWeight.bold)),
         bottom: TabBar(
           controller: _tabController,
-          indicatorColor: AppTheme.accent,
+          indicatorColor: context.accent,
           indicatorWeight: 3,
-          labelColor: Colors.white,
-          unselectedLabelColor: Colors.white54,
+          labelColor: context.ink,
+          unselectedLabelColor: context.ink54,
           labelStyle: const TextStyle(fontWeight: FontWeight.bold, fontSize: 11.5),
-          tabs: const [
-            Tab(text: "BEGINNER"),
-            Tab(text: "INTERMEDIATE"),
-            Tab(text: "ADVANCED"),
-            Tab(text: "ROADMAP"),
+          tabs: [
+            Tab(text: tr("BEGINNER")),
+            Tab(text: tr("INTERMEDIATE")),
+            Tab(text: tr("ADVANCED")),
+            Tab(text: tr("ROADMAP")),
           ],
         ),
       ),
@@ -83,27 +84,27 @@ class _AlgorithmLibraryScreenState extends State<AlgorithmLibraryScreen> with Si
               Padding(
                 padding: const EdgeInsets.fromLTRB(14, 12, 14, 6),
                 child: TextField(
-                  style: const TextStyle(color: Colors.white, fontSize: 14),
+                  style: TextStyle(color: context.ink, fontSize: 14),
                   decoration: InputDecoration(
-                    hintText: "Search algorithm name or notation (e.g. Sune, R U R')...",
-                    hintStyle: const TextStyle(color: Colors.white38, fontSize: 12.5),
-                    prefixIcon: const Icon(Icons.search, color: Colors.white54, size: 20),
+                    hintText: tr("Search algorithm name or notation (e.g. Sune, R U R')..."),
+                    hintStyle: TextStyle(color: context.ink38, fontSize: 12.5),
+                    prefixIcon: Icon(Icons.search, color: context.ink54, size: 20),
                     suffixIcon: _searchQuery.isNotEmpty
                         ? IconButton(
-                            icon: const Icon(Icons.clear, color: Colors.white54, size: 18),
+                            icon: Icon(Icons.clear, color: context.ink54, size: 18),
                             onPressed: () => setState(() => _searchQuery = ""),
                           )
                         : null,
                     filled: true,
-                    fillColor: AppTheme.surface,
+                    fillColor: context.surface,
                     contentPadding: const EdgeInsets.symmetric(vertical: 0, horizontal: 16),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
-                      borderSide: const BorderSide(color: Colors.white12),
+                      borderSide: BorderSide(color: context.ink12),
                     ),
                     focusedBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
-                      borderSide: const BorderSide(color: AppTheme.accent),
+                      borderSide: BorderSide(color: context.accent),
                     ),
                   ),
                   onChanged: (val) => setState(() => _searchQuery = val),
@@ -144,17 +145,17 @@ class _AlgorithmLibraryScreenState extends State<AlgorithmLibraryScreen> with Si
               return Padding(
                 padding: const EdgeInsets.only(right: 6),
                 child: ChoiceChip(
-                  label: Text(cat, style: TextStyle(
-                    color: isSelected ? Colors.black : Colors.white70,
+                  label: Text(tr(cat), style: TextStyle(
+                    color: isSelected ? context.onAccent : context.ink70,
                     fontWeight: FontWeight.bold,
                     fontSize: 11,
                   )),
                   selected: isSelected,
-                  selectedColor: AppTheme.accent,
-                  backgroundColor: AppTheme.surface,
+                  selectedColor: context.accent,
+                  backgroundColor: context.surface,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(8),
-                    side: BorderSide(color: isSelected ? AppTheme.accent : Colors.white12),
+                    side: BorderSide(color: isSelected ? context.accent : context.ink12),
                   ),
                   onSelected: (selected) {
                     if (selected) setState(() => _selectedCategory = cat);
@@ -172,11 +173,11 @@ class _AlgorithmLibraryScreenState extends State<AlgorithmLibraryScreen> with Si
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(Icons.search_off_rounded, color: Colors.white24, size: 48),
+                      Icon(Icons.search_off_rounded, color: context.ink24, size: 48),
                       const SizedBox(height: 10),
                       Text(
-                        "No algorithms found for '$_searchQuery'",
-                        style: const TextStyle(color: Colors.white54, fontSize: 13),
+                        tr("No algorithms found for '{query}'", {'query': _searchQuery}),
+                        style: TextStyle(color: context.ink54, fontSize: 13),
                       ),
                     ],
                   ),
@@ -197,38 +198,38 @@ class _AlgorithmLibraryScreenState extends State<AlgorithmLibraryScreen> with Si
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            "Rubik's Cube Learning Roadmap",
-            style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
+          Text(
+            tr("Rubik's Cube Learning Roadmap"),
+            style: TextStyle(color: context.ink, fontSize: 18, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 6),
-          const Text(
-            "Master cubing step-by-step from zero experience to lightning-fast speedcubing.",
-            style: TextStyle(color: Colors.white70, fontSize: 13),
+          Text(
+            tr("Master cubing step-by-step from zero experience to lightning-fast speedcubing."),
+            style: TextStyle(color: context.ink70, fontSize: 13),
           ),
           const SizedBox(height: 16),
           _buildStageCard(
             stageNum: "1",
-            title: "Beginner: Layer-by-Layer (LBL)",
-            targetTime: "Avg: 1:30 - 3:00 min",
-            color: const Color(0xFF00E676),
-            description: "Solve the cube layer by layer using simple intuitive steps. Focus on White Cross, inserting First Layer corners with Righty/Lefty moves, solving middle edges, and finishing with simple last layer algorithms.",
+            title: tr("Beginner: Layer-by-Layer (LBL)"),
+            targetTime: tr("Avg: 1:30 - 3:00 min"),
+            color: context.success,
+            description: tr("Solve the cube layer by layer using simple intuitive steps. Focus on White Cross, inserting First Layer corners with Righty/Lefty moves, solving middle edges, and finishing with simple last layer algorithms."),
           ),
           const SizedBox(height: 12),
           _buildStageCard(
             stageNum: "2",
-            title: "Intermediate: 2-Look CFOP",
-            targetTime: "Avg: 30 - 60 sec",
-            color: AppTheme.accent,
-            description: "Upgrade your solving framework into Cross -> F2L (solving corner & edge together) -> 2-Look OLL (7 algorithms to make yellow face) -> 2-Look PLL (6 algorithms to solve all remaining pieces).",
+            title: tr("Intermediate: 2-Look CFOP"),
+            targetTime: tr("Avg: 30 - 60 sec"),
+            color: context.accent,
+            description: tr("Upgrade your solving framework into Cross -> F2L (solving corner & edge together) -> 2-Look OLL (7 algorithms to make yellow face) -> 2-Look PLL (6 algorithms to solve all remaining pieces)."),
           ),
           const SizedBox(height: 12),
           _buildStageCard(
             stageNum: "3",
-            title: "Advanced: Full CFOP & Speedcubing",
-            targetTime: "Avg: Sub-20 / Sub-15 sec",
+            title: tr("Advanced: Full CFOP & Speedcubing"),
+            targetTime: tr("Avg: Sub-20 / Sub-15 sec"),
             color: const Color(0xFFE040FB),
-            description: "Commit the full 78 algorithms to muscle memory (Full 21 PLLs + Full 57 OLLs), execute ergonomic finger tricks (Sexy Move, Sledgehammer), and build look-ahead tracking.",
+            description: tr("Commit the full 78 algorithms to muscle memory (Full 21 PLLs + Full 57 OLLs), execute ergonomic finger tricks (Sexy Move, Sledgehammer), and build look-ahead tracking."),
           ),
         ],
       ),
@@ -245,7 +246,7 @@ class _AlgorithmLibraryScreenState extends State<AlgorithmLibraryScreen> with Si
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppTheme.surface,
+        color: context.surface,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: color.withOpacity(0.4), width: 1.2),
       ),
@@ -266,7 +267,7 @@ class _AlgorithmLibraryScreenState extends State<AlgorithmLibraryScreen> with Si
               Expanded(
                 child: Text(
                   title,
-                  style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14.5),
+                  style: TextStyle(color: context.ink, fontWeight: FontWeight.bold, fontSize: 14.5),
                 ),
               ),
             ],
@@ -286,7 +287,7 @@ class _AlgorithmLibraryScreenState extends State<AlgorithmLibraryScreen> with Si
           const SizedBox(height: 10),
           Text(
             description,
-            style: const TextStyle(color: Colors.white70, fontSize: 12.5, height: 1.35),
+            style: TextStyle(color: context.ink70, fontSize: 12.5, height: 1.35),
           ),
         ],
       ),

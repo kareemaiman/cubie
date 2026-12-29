@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:cuber/cuber.dart' as c;
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import '../../core/config/app_config.dart';
 import '../../core/theme/app_theme.dart';
 import '../../domain/models/cube_color.dart';
 import '../../solver/beginner_solver.dart';
@@ -10,6 +11,7 @@ import '../../solver/facelet_moves.dart';
 import '../state/scanner_provider.dart';
 import '../widgets/cube_3d_view.dart';
 import '../widgets/move_text.dart';
+import '../../core/i18n/translations.dart';
 
 /// Walks through the whole beginner method, from the scanned cube to solved.
 class LearnSolveScreen extends StatefulWidget {
@@ -116,7 +118,7 @@ class _LearnSolveScreenState extends State<LearnSolveScreen> {
   void _togglePlay() {
     if (_timer != null) return _stop();
     if (_index == _moves.length - 1) _index = -1;
-    setState(() => _timer = Timer.periodic(const Duration(milliseconds: 900), (_) => _go(_index + 1)));
+    setState(() => _timer = Timer.periodic(Duration(milliseconds: AppConfig.getInt('lesson_step_ms')), (_) => _go(_index + 1)));
   }
 
   /// Jumps to just before the next stage that needs any turns
@@ -132,7 +134,7 @@ class _LearnSolveScreenState extends State<LearnSolveScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Learn to Solve')),
+      appBar: AppBar(title: Text(tr('Learn to Solve'))),
       body: SafeArea(child: _moves.isEmpty ? _empty() : _lesson()),
     );
   }
@@ -142,9 +144,9 @@ class _LearnSolveScreenState extends State<LearnSolveScreen> {
       child: Padding(
         padding: const EdgeInsets.all(24),
         child: Text(
-          _stages.isEmpty ? 'These colors do not make a solvable cube. Scan it again.' : 'This cube is already solved.',
+          _stages.isEmpty ? tr('These colors do not make a solvable cube. Scan it again.') : tr('This cube is already solved.'),
           textAlign: TextAlign.center,
-          style: const TextStyle(color: Colors.white70),
+          style: TextStyle(color: context.ink70),
         ),
       ),
     );
@@ -163,13 +165,16 @@ class _LearnSolveScreenState extends State<LearnSolveScreen> {
             padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
             children: [
               Text(
-                'Hold the cube with ${_name(CubeColor.white)} on top and ${_name(CubeColor.green)} facing you.',
-                style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w700),
+                tr('Hold the cube with {top} on top and {front} facing you.', {
+                  'top': tr(_name(CubeColor.white)),
+                  'front': tr(_name(CubeColor.green)),
+                }),
+                style: TextStyle(color: context.ink, fontSize: 13, fontWeight: FontWeight.w700),
               ),
               if (_isDemo)
-                const Text(
-                  'This is a practice cube. Scan yours first to solve your own.',
-                  style: TextStyle(color: Colors.white54, fontSize: 12),
+                Text(
+                  tr('This is a practice cube. Scan yours first to solve your own.'),
+                  style: TextStyle(color: context.ink54, fontSize: 12),
                 ),
               const SizedBox(height: 10),
               Row(
@@ -180,8 +185,8 @@ class _LearnSolveScreenState extends State<LearnSolveScreen> {
                         height: 5,
                         margin: const EdgeInsets.symmetric(horizontal: 2),
                         color: done || i < stageIndex
-                            ? AppTheme.success
-                            : (i == stageIndex ? AppTheme.accent : AppTheme.outline),
+                            ? context.success
+                            : (i == stageIndex ? context.accent : context.outline),
                       ),
                     ),
                 ],
@@ -189,13 +194,13 @@ class _LearnSolveScreenState extends State<LearnSolveScreen> {
               const SizedBox(height: 10),
               _card([
                 Text(
-                  'Stage ${stageIndex + 1} of ${_stages.length} · ${stage.title}',
-                  style: const TextStyle(color: AppTheme.accent, fontWeight: FontWeight.w800),
+                  tr('Stage {n} of {total} · {title}', {'n': stageIndex + 1, 'total': _stages.length, 'title': tr(stage.title)}),
+                  style: TextStyle(color: context.accent, fontWeight: FontWeight.w800),
                 ),
                 const SizedBox(height: 4),
-                Text(stage.goal, style: const TextStyle(color: Colors.white, fontSize: 13)),
+                Text(tr(stage.goal), style: TextStyle(color: context.ink, fontSize: 13)),
                 const SizedBox(height: 4),
-                Text(stage.howTo, style: const TextStyle(color: Colors.white60, fontSize: 12.5, height: 1.35)),
+                Text(tr(stage.howTo), style: TextStyle(color: context.ink60, fontSize: 12.5, height: 1.35)),
               ]),
               Center(
                 child: Cube3DView(
@@ -208,11 +213,11 @@ class _LearnSolveScreenState extends State<LearnSolveScreen> {
               ),
               _card([
                 Text(
-                  done ? 'Solved!' : segment.label,
-                  style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700),
+                  done ? tr('Solved!') : tr(segment.label),
+                  style: TextStyle(color: context.ink, fontWeight: FontWeight.w700),
                 ),
                 const SizedBox(height: 8),
-                Wrap(
+                ltr(Wrap(
                   spacing: 6,
                   runSpacing: 6,
                   children: [
@@ -220,22 +225,22 @@ class _LearnSolveScreenState extends State<LearnSolveScreen> {
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                         decoration: BoxDecoration(
-                          color: start + i == _index + 1 ? AppTheme.accent : AppTheme.surfaceHigh,
+                          color: start + i == _index + 1 ? context.accent : context.surfaceHigh,
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: Text(
                           segment.moves[i],
                           style: TextStyle(
-                            color: start + i <= _index ? Colors.white38 : Colors.white,
+                            color: start + i <= _index ? context.ink38 : context.ink,
                             fontWeight: FontWeight.bold,
                           ),
                         ),
                       ),
                   ],
-                ),
+                )),
                 if (!done) ...[
                   const SizedBox(height: 8),
-                  Text(MoveText.describe(next, _colors), style: const TextStyle(color: Colors.white70, fontSize: 13)),
+                  Text(MoveText.describe(next, _colors), style: TextStyle(color: context.ink70, fontSize: 13)),
                 ],
               ]),
             ],
@@ -250,7 +255,7 @@ class _LearnSolveScreenState extends State<LearnSolveScreen> {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(color: AppTheme.surface, borderRadius: BorderRadius.circular(16)),
+      decoration: BoxDecoration(color: context.surface, borderRadius: BorderRadius.circular(16)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: children),
     );
   }
@@ -258,26 +263,26 @@ class _LearnSolveScreenState extends State<LearnSolveScreen> {
   Widget _controls(bool done) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      child: Row(
+      child: ltr(Row(
         children: [
           Expanded(
-            child: Text('${_index + 1} / ${_moves.length}', style: const TextStyle(color: Colors.white54, fontSize: 12)),
+            child: Text('${_index + 1} / ${_moves.length}', style: TextStyle(color: context.ink54, fontSize: 12)),
           ),
-          IconButton(icon: const Icon(Icons.skip_previous_rounded), tooltip: 'Back one turn', onPressed: () => _go(_index - 1)),
+          IconButton(icon: const Icon(Icons.skip_previous_rounded), tooltip: tr('Back one turn'), onPressed: () => _go(_index - 1)),
           IconButton.filled(
             icon: Icon(_timer != null ? Icons.pause_rounded : Icons.play_arrow_rounded, size: 30),
-            tooltip: _timer != null ? 'Pause' : 'Play',
+            tooltip: _timer != null ? tr('Pause') : tr('Play'),
             onPressed: _togglePlay,
           ),
-          IconButton(icon: const Icon(Icons.skip_next_rounded), tooltip: 'Next turn', onPressed: () => _go(_index + 1)),
+          IconButton(icon: const Icon(Icons.skip_next_rounded), tooltip: tr('Next turn'), onPressed: () => _go(_index + 1)),
           Expanded(
             child: TextButton(
               onPressed: done ? null : _skipStage,
-              child: const Text('Next stage', textAlign: TextAlign.right),
+              child: Text(tr('Next stage'), textAlign: TextAlign.right),
             ),
           ),
         ],
-      ),
+      )),
     );
   }
 }

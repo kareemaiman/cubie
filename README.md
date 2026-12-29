@@ -10,10 +10,12 @@ Visitors can install Cubie directly without needing Flutter installed or compili
 
 | Architecture | Device Type | Direct Download Link |
 | :--- | :--- | :--- |
-| **ARM64-v8a** *(Recommended)* | Modern Android Phones (64-bit) | [📥 Download `cubie-solver-v1.1.1-arm64.apk`](releases/cubie-solver-v1.1.1-arm64.apk?raw=true) |
-| **ARMv7** | Older Android Devices (32-bit) | [📥 Download `cubie-solver-v1.1.1-armv7.apk`](releases/cubie-solver-v1.1.1-armv7.apk?raw=true) |
+| **ARM64-v8a** *(Recommended)* | Modern Android Phones (64-bit) | [📥 Download `cubie-solver-v1.2.0-arm64.apk`](releases/cubie-solver-v1.2.0-arm64.apk?raw=true) |
+| **ARMv7** | Older Android Devices (32-bit) | [📥 Download `cubie-solver-v1.2.0-armv7.apk`](releases/cubie-solver-v1.2.0-armv7.apk?raw=true) |
 
-> **Upgrading from 1.1.0 or earlier:** 1.1.1 is signed with a new release key, so uninstall the old app first. This erases its saved scrambles and calibration. Later updates will install over it.
+> **New in 1.2.0:** speedcubing timer, light theme and Arabic. It installs over 1.1.1.
+>
+> **Upgrading from 1.1.0 or earlier:** releases from 1.1.1 on are signed with a new key, so uninstall the old app first. This erases its saved scrambles and calibration.
 
 > **How to install on Android:**
 > 1. Download the `arm64.apk` file on your Android phone.
@@ -21,6 +23,12 @@ Visitors can install Cubie directly without needing Flutter installed or compili
 > 3. Launch **Cubie** and start scanning!
 
 ---
+
+## ✨ New in 1.2.0
+
+- **Speedcubing timer** with inspection, saved times, best and averages.
+- **Light theme**, following the phone or chosen in Settings.
+- **Arabic**, laid out right to left.
 
 ## ✨ New in 1.1.0
 
@@ -58,6 +66,16 @@ Visitors can install Cubie directly without needing Flutter installed or compili
 ### 🎓 Learn to Solve
 - Seven beginner stages from your scanned cube to solved, each with its goal and a plain description of every turn.
 - Needs many more moves than the quick solution, often over 100, because it solves the way a person learns.
+
+### 🌍 English & Arabic
+- Follows the phone's language, or pick one in Settings. Arabic is laid out right to left; cube grids and move sequences stay left to right.
+
+### 🌗 Light & Dark Themes
+- Follows the phone by default, or pick Light or Dark in Settings.
+
+### ⏱️ Speedcubing Timer
+- Random 20-turn scrambles, optional 15-second inspection with WCA +2 and DNF penalties, hold-and-release start.
+- Saved history with best, mean, Ao5 and Ao12. Tap a solve to change its penalty or delete it.
 
 ### 📚 3-Tier Algorithm Hub & CFOP Explorer
 - **Categorized Algorithm Library**: Explore Beginner (Layer-by-Layer), Intermediate (Intuitive F2L, 2-Look OLL/PLL), and Advanced (Full CFOP) move algorithms, each with step-by-step instructions.
@@ -145,7 +163,7 @@ The codebase features comprehensive unit, widget, and integration test suites:
 flutter test
 ```
 
-- **126 tests** covering solver logic, vision algorithms, 3D math, SQLite persistence and UI workflows.
+- **133 tests** covering solver logic, vision algorithms, 3D math, SQLite persistence and UI workflows.
 - On Linux the SQLite tests need the `libsqlite3.so` development library.
 
 ---
@@ -154,10 +172,10 @@ flutter test
 
 - [x] Onboarding tutorial redesign with animations.
 - [x] End-to-end step-by-step solving sequence (beginner method).
-- [ ] Speedcubing timer with WCA inspection, personal bests, and Ao5/Ao12 averages.
+- [x] Speedcubing timer with WCA inspection, personal bests, and Ao5/Ao12 averages.
 - [ ] Light / Dark dynamic theme switcher.
-- [ ] Multi-language (i18n) localization (English / Arabic).
-- [ ] Data-driven configuration architecture.
+- [x] Multi-language (i18n) localization (English / Arabic).
+- [x] Data-driven configuration architecture.
 
 ---
 

@@ -5,6 +5,7 @@ import '../../domain/models/cube_color.dart';
 import '../../domain/models/saved_scramble.dart';
 import '../state/scanner_provider.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/i18n/translations.dart';
 
 /// Modal dialog for Saving, Loading, and Managing persistent SQLite Cube States & Presets
 class SavedScramblesModal extends StatefulWidget {
@@ -94,8 +95,8 @@ class _SavedScramblesModalState extends State<SavedScramblesModal> {
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text("Saved '$name' to SQLite database!"),
-          backgroundColor: const Color(0xFF00E676),
+          content: Text(tr("Saved '{name}' to SQLite database!", {'name': name}), style: TextStyle(color: context.onAccent)),
+          backgroundColor: context.success,
           duration: const Duration(seconds: 2),
         ),
       );
@@ -125,8 +126,8 @@ class _SavedScramblesModalState extends State<SavedScramblesModal> {
 
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text("Loaded '${scramble.name}' into active cube!"),
-        backgroundColor: AppTheme.accent,
+        content: Text(tr("Loaded '{name}' into active cube!", {'name': tr(scramble.name)}), style: TextStyle(color: context.onAccent)),
+        backgroundColor: context.accent,
       ),
     );
   }
@@ -142,8 +143,8 @@ class _SavedScramblesModalState extends State<SavedScramblesModal> {
 
     return Container(
       height: MediaQuery.of(context).size.height * 0.75,
-      decoration: const BoxDecoration(
-        color: AppTheme.surface,
+      decoration: BoxDecoration(
+        color: context.surface,
         borderRadius: BorderRadius.only(
           topLeft: Radius.circular(24),
           topRight: Radius.circular(24),
@@ -154,21 +155,21 @@ class _SavedScramblesModalState extends State<SavedScramblesModal> {
           // Header Bar
           Container(
             padding: const EdgeInsets.all(16),
-            decoration: const BoxDecoration(
-              border: Border(bottom: BorderSide(color: Colors.white10)),
+            decoration: BoxDecoration(
+              border: Border(bottom: BorderSide(color: context.ink10)),
             ),
             child: Row(
               children: [
-                const Icon(Icons.bookmark_rounded, color: Colors.cyanAccent, size: 24),
+                Icon(Icons.bookmark_rounded, color: context.accent, size: 24),
                 const SizedBox(width: 10),
-                const Expanded(
+                Expanded(
                   child: Text(
-                    "Saved Cube States & Presets",
-                    style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
+                    tr("Saved Cube States & Presets"),
+                    style: TextStyle(color: context.ink, fontSize: 16, fontWeight: FontWeight.bold),
                   ),
                 ),
                 IconButton(
-                  icon: const Icon(Icons.close, color: Colors.white54),
+                  icon: Icon(Icons.close, color: context.ink54),
                   onPressed: () => Navigator.of(context).pop(),
                 ),
               ],
@@ -178,18 +179,18 @@ class _SavedScramblesModalState extends State<SavedScramblesModal> {
           // Save Current Scramble Input Row
           Container(
             padding: const EdgeInsets.all(14),
-            color: const Color(0xFF161622),
+            color: context.surface,
             child: Row(
               children: [
                 Expanded(
                   child: TextField(
                     controller: _nameController,
-                    style: const TextStyle(color: Colors.white, fontSize: 13.5),
+                    style: TextStyle(color: context.ink, fontSize: 13.5),
                     decoration: InputDecoration(
-                      hintText: "Save current cube name (e.g. Scramble #1)...",
-                      hintStyle: const TextStyle(color: Colors.white38, fontSize: 12),
+                      hintText: tr("Save current cube name (e.g. Scramble #1)..."),
+                      hintStyle: TextStyle(color: context.ink38, fontSize: 12),
                       filled: true,
-                      fillColor: AppTheme.surfaceHigh,
+                      fillColor: context.surfaceHigh,
                       contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(10),
@@ -201,13 +202,13 @@ class _SavedScramblesModalState extends State<SavedScramblesModal> {
                 const SizedBox(width: 10),
                 ElevatedButton.icon(
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF00E676),
-                    foregroundColor: Colors.black,
+                    backgroundColor: context.success,
+                    foregroundColor: context.onAccent,
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                     padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                   ),
                   icon: const Icon(Icons.save_rounded, size: 16),
-                  label: const Text("SAVE", style: TextStyle(fontWeight: FontWeight.bold)),
+                  label: Text(tr("SAVE"), style: TextStyle(fontWeight: FontWeight.bold)),
                   onPressed: () => _saveCurrentCube(scanner),
                 ),
               ],
@@ -217,7 +218,7 @@ class _SavedScramblesModalState extends State<SavedScramblesModal> {
           // Scrambles & Presets List
           Expanded(
             child: _isLoading
-                ? const Center(child: CircularProgressIndicator(color: AppTheme.accent))
+                ? Center(child: CircularProgressIndicator(color: context.accent))
                 : ListView.builder(
                     padding: const EdgeInsets.all(12),
                     itemCount: _scrambles.length,
@@ -226,18 +227,18 @@ class _SavedScramblesModalState extends State<SavedScramblesModal> {
                       return Container(
                         margin: const EdgeInsets.only(bottom: 8),
                         decoration: BoxDecoration(
-                          color: AppTheme.surfaceHigh,
+                          color: context.surfaceHigh,
                           borderRadius: BorderRadius.circular(12),
                           border: Border.all(
-                            color: item.isPreset ? AppTheme.accent.withOpacity(0.4) : Colors.white12,
+                            color: item.isPreset ? context.accent.withOpacity(0.4) : context.ink12,
                           ),
                         ),
                         child: ListTile(
                           leading: CircleAvatar(
-                            backgroundColor: item.isPreset ? AppTheme.accent.withOpacity(0.2) : AppTheme.accent.withOpacity(0.2),
+                            backgroundColor: item.isPreset ? context.accent.withOpacity(0.2) : context.accent.withOpacity(0.2),
                             child: Icon(
                               item.isPreset ? Icons.auto_awesome_rounded : Icons.view_in_ar_rounded,
-                              color: item.isPreset ? AppTheme.accent : Colors.cyanAccent,
+                              color: item.isPreset ? context.accent : context.accent,
                               size: 20,
                             ),
                           ),
@@ -245,40 +246,40 @@ class _SavedScramblesModalState extends State<SavedScramblesModal> {
                             children: [
                               Expanded(
                                 child: Text(
-                                  item.name,
-                                  style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14),
+                                  tr(item.name),
+                                  style: TextStyle(color: context.ink, fontWeight: FontWeight.bold, fontSize: 14),
                                 ),
                               ),
                               if (item.isPreset)
                                 Container(
                                   padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                                   decoration: BoxDecoration(
-                                    color: AppTheme.accent.withOpacity(0.2),
+                                    color: context.accent.withOpacity(0.2),
                                     borderRadius: BorderRadius.circular(4),
                                   ),
-                                  child: const Text(
-                                    "PRESET",
-                                    style: TextStyle(color: AppTheme.accent, fontSize: 9, fontWeight: FontWeight.w900),
+                                  child: Text(
+                                    tr("PRESET"),
+                                    style: TextStyle(color: context.accent, fontSize: 9, fontWeight: FontWeight.w900),
                                   ),
                                 ),
                             ],
                           ),
                           subtitle: Text(
-                            item.isPreset ? "Famous Rubik's Cube benchmark scramble" : "Saved on ${item.createdAt.month}/${item.createdAt.day} ${item.createdAt.hour}:${item.createdAt.minute.toString().padLeft(2, '0')}",
-                            style: const TextStyle(color: Colors.white54, fontSize: 11),
+                            item.isPreset ? tr("Famous Rubik's Cube benchmark scramble") : tr('Saved on {date}', {'date': '${item.createdAt.month}/${item.createdAt.day} ${item.createdAt.hour}:${item.createdAt.minute.toString().padLeft(2, '0')}'}),
+                            style: TextStyle(color: context.ink54, fontSize: 11),
                           ),
                           trailing: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               IconButton(
-                                icon: const Icon(Icons.file_download_rounded, color: Color(0xFF00E676)),
-                                tooltip: "Load into Scanner",
+                                icon: Icon(Icons.file_download_rounded, color: context.success),
+                                tooltip: tr("Load into Scanner"),
                                 onPressed: () => _loadIntoScanner(item, scanner),
                               ),
                               if (!item.isPreset)
                                 IconButton(
                                   icon: const Icon(Icons.delete_outline_rounded, color: Colors.redAccent, size: 20),
-                                  tooltip: "Delete Scramble",
+                                  tooltip: tr("Delete Scramble"),
                                   onPressed: () => _deleteScramble(item.id),
                                 ),
                             ],

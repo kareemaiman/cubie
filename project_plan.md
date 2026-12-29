@@ -64,7 +64,7 @@ lib/
 - [x] Build interactive 2D/3D move visualization and step player.
 
 ### Phase 5: Verification & Polish
-- [x] Execute manual test suite (`manual_tests.csv`) and automated tests (126/126 passing).
+- [x] Execute manual test suite (`manual_tests.csv`) and automated tests (133/133 passing).
 - [x] Ensure all code files remain strictly under 400 lines (modular architecture).
 - [x] Regenerate `functions.md` and update `code_wiki.md`.
 
@@ -73,9 +73,9 @@ lib/
 - [x] **[TASK-02] Algorithm Color Shift Diagnostics & Fix**: Resolve color shift visual/logic discrepancies in algorithm execution.
 - [x] **[TASK-03] Detailed Algorithm Instructions & End-to-End Solve Sequences**: Add deep instructional steps and full sequence solver from start to finish.
 - [x] **[TASK-04] Custom Cube 3D Representation Alignment**: Render user's custom physical cube colors in 3D algorithm visualizer.
-- [ ] **[TASK-05] Speedcubing Timer & Analytics**: Implement timer with best/average session records.
-- [ ] **[TASK-06] Light Mode Theme Support**: Add dynamic light mode theme.
-- [ ] **[TASK-07] Multi-Language (i18n) Support**: Add multi-language localization.
-- [ ] **[TASK-08] Data-Driven Architecture Migration**: Centralize algorithm definitions, configurations, and tutorial metadata into data-driven models.
+- [x] **[TASK-05] Speedcubing Timer & Analytics**: Implement timer with best/average session records.
+- [x] **[TASK-06] Light Mode Theme Support**: Add dynamic light mode theme.
+- [x] **[TASK-07] Multi-Language (i18n) Support**: Add multi-language localization.
+- [x] **[TASK-08] Data-Driven Architecture Migration**: Centralize algorithm definitions, configurations, and tutorial metadata into data-driven models.
 - [x] **[TASK-09] App Icon & Visual Assets Polish**: Modernize launcher icon and visual branding.
 - [x] **[TASK-10] Camera Scanner & Baseline Optimization Tweaks**: Lock the center square (index 4) to the target face color during live scanning and ignore rescanning the center square.

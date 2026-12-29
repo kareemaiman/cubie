@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../domain/models/cube_algorithm.dart';
 import '../screens/algorithm_visualizer_screen.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/i18n/translations.dart';
 
 /// Card widget presenting a single [CubeAlgorithm] with metadata badges,
 /// move notation tags, and a direct "Visualize 3D" launch trigger.
@@ -13,12 +14,12 @@ class AlgorithmCardWidget extends StatelessWidget {
     required this.algorithm,
   }) : super(key: key);
 
-  Color _getLevelColor(AlgorithmLevel level) {
+  Color _getLevelColor(BuildContext context, AlgorithmLevel level) {
     switch (level) {
       case AlgorithmLevel.beginner:
-        return const Color(0xFF00E676); // Vibrant Green
+        return context.success; // Vibrant Green
       case AlgorithmLevel.intermediate:
-        return AppTheme.accent; // Amber
+        return context.accent; // Amber
       case AlgorithmLevel.advanced:
         return const Color(0xFFE040FB); // Neon Purple / Pink
     }
@@ -27,24 +28,24 @@ class AlgorithmCardWidget extends StatelessWidget {
   String _getLevelTitle(AlgorithmLevel level) {
     switch (level) {
       case AlgorithmLevel.beginner:
-        return "BEGINNER";
+        return tr("BEGINNER");
       case AlgorithmLevel.intermediate:
-        return "INTERMEDIATE";
+        return tr("INTERMEDIATE");
       case AlgorithmLevel.advanced:
-        return "ADVANCED";
+        return tr("ADVANCED");
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final levelColor = _getLevelColor(algorithm.level);
+    final levelColor = _getLevelColor(context, algorithm.level);
 
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
       decoration: BoxDecoration(
-        color: AppTheme.surface,
+        color: context.surface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.white12, width: 1),
+        border: Border.all(color: context.ink12, width: 1),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withOpacity(0.25),
@@ -75,7 +76,7 @@ class AlgorithmCardWidget extends StatelessWidget {
                       color: levelColor,
                       fontSize: 10,
                       fontWeight: FontWeight.w900,
-                      letterSpacing: 0.8,
+                      letterSpacing: Translations.spacing(0.8),
                     ),
                   ),
                 ),
@@ -84,13 +85,13 @@ class AlgorithmCardWidget extends StatelessWidget {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                   decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.08),
+                    color: context.ink.withOpacity(0.08),
                     borderRadius: BorderRadius.circular(6),
                   ),
                   child: Text(
-                    algorithm.category,
-                    style: const TextStyle(
-                      color: Colors.white70,
+                    tr(algorithm.category),
+                    style: TextStyle(
+                      color: context.ink70,
                       fontSize: 10,
                       fontWeight: FontWeight.w600,
                     ),
@@ -98,9 +99,9 @@ class AlgorithmCardWidget extends StatelessWidget {
                 ),
                 const Spacer(),
                 Text(
-                  "${algorithm.moveCount} moves",
-                  style: const TextStyle(
-                    color: Colors.white38,
+                  tr('{n} moves', {'n': algorithm.moveCount}),
+                  style: TextStyle(
+                    color: context.ink38,
                     fontSize: 12,
                     fontWeight: FontWeight.bold,
                   ),
@@ -111,9 +112,9 @@ class AlgorithmCardWidget extends StatelessWidget {
 
             // Algorithm Name
             Text(
-              algorithm.name,
-              style: const TextStyle(
-                color: Colors.white,
+              tr(algorithm.name),
+              style: TextStyle(
+                color: context.ink,
                 fontSize: 16,
                 fontWeight: FontWeight.bold,
               ),
@@ -121,21 +122,21 @@ class AlgorithmCardWidget extends StatelessWidget {
             const SizedBox(height: 8),
 
             // Moves Ribbon Chips
-            Wrap(
+            ltr(Wrap(
               spacing: 5,
               runSpacing: 5,
               children: algorithm.moves.map((move) {
                 return Container(
                   padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
                   decoration: BoxDecoration(
-                    color: AppTheme.surfaceHigh,
+                    color: context.surfaceHigh,
                     borderRadius: BorderRadius.circular(5),
-                    border: Border.all(color: Colors.white24),
+                    border: Border.all(color: context.ink24),
                   ),
                   child: Text(
                     move,
-                    style: const TextStyle(
-                      color: AppTheme.accent,
+                    style: TextStyle(
+                      color: context.accent,
                       fontSize: 13,
                       fontWeight: FontWeight.w800,
                       fontFamily: 'monospace',
@@ -143,16 +144,16 @@ class AlgorithmCardWidget extends StatelessWidget {
                   ),
                 );
               }).toList(),
-            ),
+            )),
             const SizedBox(height: 10),
 
             // Description
             Text(
-              algorithm.description,
+              tr(algorithm.description),
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                color: Colors.white70,
+              style: TextStyle(
+                color: context.ink70,
                 fontSize: 12.5,
                 height: 1.3,
               ),
@@ -165,20 +166,20 @@ class AlgorithmCardWidget extends StatelessWidget {
               height: 38,
               child: ElevatedButton.icon(
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppTheme.accent,
-                  foregroundColor: Colors.white,
+                  backgroundColor: context.accent,
+                  foregroundColor: context.onAccent,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(10),
                   ),
                   elevation: 2,
                 ),
                 icon: const Icon(Icons.view_in_ar_rounded, size: 18),
-                label: const Text(
-                  "VISUALIZE IN 3D",
+                label: Text(
+                  tr("VISUALIZE IN 3D"),
                   style: TextStyle(
                     fontWeight: FontWeight.bold,
                     fontSize: 12.5,
-                    letterSpacing: 0.5,
+                    letterSpacing: Translations.spacing(0.5),
                   ),
                 ),
                 onPressed: () {

@@ -6,6 +6,7 @@ import '../../solver/kociemba_solver.dart';
 import '../widgets/cube_2d_painter.dart';
 import '../widgets/cube_3d_view.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/i18n/translations.dart';
 
 /// Solution Viewer Screen
 /// Allows playback and step-by-step guidance for calculated Rubik's Cube solution moves.
@@ -82,10 +83,10 @@ class _SolutionViewerScreenState extends State<SolutionViewerScreen> {
 
   String _getMoveInstruction(String move) {
     if (move.isEmpty || move == 'START') {
-      return "Initial Scrambled State — Ready for Move 1";
+      return tr("Initial Scrambled State — Ready for Move 1");
     }
     if (move == 'Solved!') {
-      return "Cube is completely solved!";
+      return tr("Cube is completely solved!");
     }
 
     final faceChar = move[0];
@@ -101,17 +102,17 @@ class _SolutionViewerScreenState extends State<SolutionViewerScreen> {
     }
 
     final mappedColor = widget.colorMap[stdColor] ?? stdColor;
-    final colorName = mappedColor.name.toUpperCase();
+    final colorName = tr(mappedColor.name.toUpperCase());
 
     final isDouble = move.contains('2');
     final isPrime = move.contains("'");
 
     if (isDouble) {
-      return "Rotate $colorName Face 180° (Half Turn)";
+      return tr('Rotate {color} Face 180° (Half Turn)', {'color': colorName});
     } else if (isPrime) {
-      return "Rotate $colorName Face 90° Counter-Clockwise (Prime)";
+      return tr('Rotate {color} Face 90° Counter-Clockwise (Prime)', {'color': colorName});
     } else {
-      return "Rotate $colorName Face 90° Clockwise";
+      return tr('Rotate {color} Face 90° Clockwise', {'color': colorName});
     }
   }
 
@@ -134,9 +135,9 @@ class _SolutionViewerScreenState extends State<SolutionViewerScreen> {
           children: [
             Image.asset('assets/images/logo.png', width: 28, height: 28),
             const SizedBox(width: 10),
-            const Flexible(
+            Flexible(
               child: Text(
-                "Cubie Solution",
+                tr("Cubie Solution"),
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(fontSize: 19, fontWeight: FontWeight.bold),
               ),
@@ -146,7 +147,7 @@ class _SolutionViewerScreenState extends State<SolutionViewerScreen> {
         actions: [
           IconButton(
             icon: const Icon(Icons.school_rounded),
-            tooltip: "Learn to solve it stage by stage",
+            tooltip: tr("Learn to solve it stage by stage"),
             onPressed: () => Navigator.of(context).push(
               MaterialPageRoute(builder: (_) => LearnSolveScreen(faces: widget.stdScannedFaces)),
             ),
@@ -154,21 +155,21 @@ class _SolutionViewerScreenState extends State<SolutionViewerScreen> {
           IconButton(
             icon: Icon(_is3DMode ? Icons.view_compact : Icons.threed_rotation),
             onPressed: () => setState(() => _is3DMode = !_is3DMode),
-            tooltip: _is3DMode ? "Switch to 2D Net View" : "Switch to 3D Touch View",
+            tooltip: _is3DMode ? tr("Switch to 2D Net View") : tr("Switch to 3D Touch View"),
           ),
         ],
       ),
-      backgroundColor: AppTheme.background,
+      backgroundColor: context.bg,
       body: SafeArea(
         child: Column(
           children: [
             const SizedBox(height: 12),
-            const Padding(
+            Padding(
               padding: EdgeInsets.symmetric(horizontal: 24),
               child: Text(
-                "Rotate the indicated face color for each step. Drag 3D view to inspect.",
+                tr("Rotate the indicated face color for each step. Drag 3D view to inspect."),
                 textAlign: TextAlign.center,
-                style: TextStyle(color: Colors.white54, fontSize: 12),
+                style: TextStyle(color: context.ink54, fontSize: 12),
               ),
             ),
             const SizedBox(height: 10),
@@ -179,8 +180,8 @@ class _SolutionViewerScreenState extends State<SolutionViewerScreen> {
                 child: LinearProgressIndicator(
                   value: moves.isEmpty ? 1 : _currentStepIndex / moves.length,
                   minHeight: 5,
-                  color: isComplete ? AppTheme.success : AppTheme.accent,
-                  backgroundColor: AppTheme.outline,
+                  color: isComplete ? context.success : context.accent,
+                  backgroundColor: context.outline,
                 ),
               ),
             ),
@@ -191,29 +192,30 @@ class _SolutionViewerScreenState extends State<SolutionViewerScreen> {
               margin: const EdgeInsets.symmetric(horizontal: 16),
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
               decoration: BoxDecoration(
-                color: AppTheme.surface,
+                color: context.surface,
                 borderRadius: BorderRadius.circular(16),
                 border: Border.all(
-                  color: isComplete ? AppTheme.success : Colors.transparent,
+                  color: isComplete ? context.success : Colors.transparent,
                 ),
               ),
               child: Column(
                 children: [
                   Text(
                     isInitial
-                        ? "Step 0 of ${moves.length} (Starting Position)"
-                        : (isComplete ? "Step ${moves.length} of ${moves.length} (Solved!)" : "Step $_currentStepIndex of ${moves.length}"),
+                        ? tr('Step 0 of {total} (Starting Position)', {'total': moves.length})
+                        : (isComplete ? tr('Step {total} of {total} (Solved!)', {'total': moves.length}) : tr('Step {n} of {total}', {'n': _currentStepIndex, 'total': moves.length})),
                     style: TextStyle(
-                      color: isComplete ? const Color(0xFF00E676) : Colors.white70,
+                      color: isComplete ? context.success : context.ink70,
                       fontSize: 13,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    currentMoveStr,
+                    tr(currentMoveStr),
+                    textDirection: isInitial || isComplete ? null : TextDirection.ltr,
                     style: TextStyle(
-                      color: isComplete ? const Color(0xFF00E676) : (isInitial ? AppTheme.accent : AppTheme.accent),
+                      color: isComplete ? context.success : (isInitial ? context.accent : context.accent),
                       fontSize: isInitial ? 32 : 40,
                       fontWeight: FontWeight.bold,
                     ),
@@ -222,7 +224,7 @@ class _SolutionViewerScreenState extends State<SolutionViewerScreen> {
                   Text(
                     _getMoveInstruction(currentMoveStr),
                     textAlign: TextAlign.center,
-                    style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600),
+                    style: TextStyle(color: context.ink, fontSize: 13, fontWeight: FontWeight.w600),
                   ),
                 ],
               ),
@@ -252,8 +254,8 @@ class _SolutionViewerScreenState extends State<SolutionViewerScreen> {
             // Playback Controls Panel
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
-              decoration: const BoxDecoration(
-                color: AppTheme.surface,
+              decoration: BoxDecoration(
+                color: context.surface,
                 borderRadius: BorderRadius.only(
                   topLeft: Radius.circular(24),
                   topRight: Radius.circular(24),
@@ -265,15 +267,15 @@ class _SolutionViewerScreenState extends State<SolutionViewerScreen> {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text(
-                        "Speed: ${_playbackSpeed}x",
-                        style: const TextStyle(color: Colors.white70, fontSize: 12),
+                        tr('Speed: {speed}x', {'speed': _playbackSpeed}),
+                        style: TextStyle(color: context.ink70, fontSize: 12),
                       ),
                       Slider(
                         value: _playbackSpeed,
                         min: 0.5,
                         max: 3.0,
                         divisions: 5,
-                        activeColor: AppTheme.accent,
+                        activeColor: context.accent,
                         onChanged: (val) {
                           setState(() => _playbackSpeed = val);
                           if (_isPlaying) _startPlaybackTimer();
@@ -281,34 +283,34 @@ class _SolutionViewerScreenState extends State<SolutionViewerScreen> {
                       ),
                     ],
                   ),
-                  Row(
+                  ltr(Row(
                     mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                     children: [
                       IconButton(
                         icon: const Icon(Icons.skip_previous, size: 32),
-                        color: _currentStepIndex > 0 ? Colors.white : Colors.white24,
+                        color: _currentStepIndex > 0 ? context.ink : context.ink24,
                         onPressed: _currentStepIndex > 0 ? _prevMove : null,
                       ),
                       ElevatedButton(
                         style: ElevatedButton.styleFrom(
                           shape: const CircleBorder(),
                           padding: const EdgeInsets.all(16),
-                          backgroundColor: AppTheme.accent,
+                          backgroundColor: context.accent,
                         ),
                         onPressed: _togglePlayPause,
                         child: Icon(
                           _isPlaying ? Icons.pause : Icons.play_arrow,
                           size: 32,
-                          color: Colors.white,
+                          color: context.ink,
                         ),
                       ),
                       IconButton(
                         icon: const Icon(Icons.skip_next, size: 32),
-                        color: _currentStepIndex < moves.length ? Colors.white : Colors.white24,
+                        color: _currentStepIndex < moves.length ? context.ink : context.ink24,
                         onPressed: _currentStepIndex < moves.length ? _nextMove : null,
                       ),
                     ],
-                  ),
+                  )),
                 ],
               ),
             ),

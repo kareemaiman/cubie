@@ -20,3 +20,6 @@ TC-018,Vision,Poor Light Scanning,Calibrated cube in dim or warm light,Scan all 
 TC-019,UI,First Launch Tutorial,Fresh install,Open the app then finish the guide and reopen,Guide shows once before the scanner,Pending
 TC-020,UI,Learn to Solve,A scanned and validated cube,Open Learn to Solve and follow all seven stages on the real cube,The real cube ends solved,Pending
 TC-021,UI,3D Turn Animation,Algorithm with U and D turns open,Step forward and back through the moves,No sticker changes color during a turn,Pending
+TC-022,UI,Speedcubing Timer,Timer screen open,Inspect then hold and release to start; touch to stop; reopen the screen,Time is saved and records update,Pending
+TC-023,UI,Light Theme,Settings screen open,Choose Light then visit every screen; restart the app,All text is readable and the choice is remembered,Pending
+TC-024,UI,Arabic Language,Settings screen open,Choose Arabic; visit every screen; scan and solve a cube; restart the app,Texts are Arabic and right to left; cube grids and moves are not mirrored; the choice is remembered,Pending

@@ -1,6 +1,7 @@
 import 'package:camera/camera.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import '../../core/config/app_config.dart';
 import '../../core/utils/logger.dart';
 import '../../data/database/database_helper.dart';
 import '../../domain/models/cube_color.dart';
@@ -16,6 +17,7 @@ import '../widgets/scanner_bottom_controls.dart';
 import '../widgets/scanner_prompt_banner.dart';
 import 'solution_viewer_screen.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/i18n/translations.dart';
 
 /// Guided 6-Face Camera Scanner Screen with Live Hardware Camera Feed
 class CameraScannerScreen extends StatefulWidget {
@@ -123,7 +125,7 @@ class _CameraScannerScreenState extends State<CameraScannerScreen> with WidgetsB
 
       final controller = CameraController(
         backCamera,
-        ResolutionPreset.medium,
+        ResolutionPreset.values.asNameMap()[AppConfig.getString('camera_resolution')] ?? ResolutionPreset.medium,
         enableAudio: false,
         imageFormatGroup: ImageFormatGroup.yuv420,
       );
@@ -189,7 +191,7 @@ class _CameraScannerScreenState extends State<CameraScannerScreen> with WidgetsB
       AppLogger.error('Camera initialization error: $e', tag: 'CameraScannerScreen');
       if (mounted) {
         setState(() {
-          _cameraError = "Camera access error: $e";
+          _cameraError = tr('Camera access error: {error}', {'error': e});
           _isCameraInitialized = false;
         });
       }
@@ -260,21 +262,21 @@ class _CameraScannerScreenState extends State<CameraScannerScreen> with WidgetsB
           children: [
             Image.asset('assets/images/logo.png', width: 30, height: 30),
             const SizedBox(width: 10),
-            const Flexible(child: Text("Cubie Scanner", overflow: TextOverflow.ellipsis)),
+            Flexible(child: Text(tr("Cubie Scanner"), overflow: TextOverflow.ellipsis)),
           ],
         ),
         actions: [
           IconButton(
             icon: Icon(
               _isFlashOn ? Icons.flash_on_rounded : Icons.flash_off_rounded,
-              color: _isFlashOn ? Colors.amberAccent : Colors.white70,
+              color: _isFlashOn ? Colors.amberAccent : context.ink70,
             ),
-            tooltip: _isFlashOn ? "Turn Flash Off" : "Turn Flash On",
+            tooltip: _isFlashOn ? tr("Turn Flash Off") : tr("Turn Flash On"),
             onPressed: _toggleFlashlight,
           ),
           IconButton(
             icon: const Icon(Icons.edit),
-            tooltip: "Edit Current Face",
+            tooltip: tr("Edit Current Face"),
             onPressed: () {
               final currentStickers = scanner.scannedFaces[targetColor] ?? List.filled(9, targetColor);
               showDialog(
@@ -289,7 +291,7 @@ class _CameraScannerScreenState extends State<CameraScannerScreen> with WidgetsB
           ),
           IconButton(
             icon: const Icon(Icons.refresh),
-            tooltip: "Reset Scan",
+            tooltip: tr("Reset Scan"),
             onPressed: () => scanner.resetScan(),
           ),
         ],
@@ -330,7 +332,7 @@ class _CameraScannerScreenState extends State<CameraScannerScreen> with WidgetsB
                   else
                     Center(
                       child: Text(
-                        _cameraError ?? "Initializing Camera Hardware...",
+                        _cameraError ?? tr("Initializing Camera Hardware..."),
                         style: const TextStyle(color: Colors.white70, fontSize: 14),
                       ),
                     ),

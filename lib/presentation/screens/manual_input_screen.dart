@@ -9,6 +9,7 @@ import 'center_setup_screen.dart';
 import 'onboarding_tutorial_screen.dart';
 import 'solution_viewer_screen.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/i18n/translations.dart';
 
 /// Full 6-Face Manual Matrix Entry & Color Editor Screen
 class ManualInputScreen extends StatelessWidget {
@@ -47,9 +48,9 @@ class ManualInputScreen extends StatelessWidget {
           children: [
             Image.asset('assets/images/logo.png', width: 28, height: 28),
             const SizedBox(width: 10),
-            const Flexible(
+            Flexible(
               child: Text(
-                "Cubie Matrix",
+                tr("Cubie Matrix"),
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(fontSize: 19, fontWeight: FontWeight.bold),
               ),
@@ -58,13 +59,13 @@ class ManualInputScreen extends StatelessWidget {
         ),
         actions: [
           IconButton(
-            icon: const Icon(Icons.bookmark_rounded, color: Colors.cyanAccent),
-            tooltip: "Saved Scrambles & Presets",
+            icon: Icon(Icons.bookmark_rounded, color: context.accent),
+            tooltip: tr("Saved Scrambles & Presets"),
             onPressed: () => SavedScramblesModal.show(context),
           ),
           IconButton(
-            icon: const Icon(Icons.tune_rounded, color: AppTheme.accent),
-            tooltip: "Configure Cube Centers",
+            icon: Icon(Icons.tune_rounded, color: context.accent),
+            tooltip: tr("Configure Cube Centers"),
             onPressed: () {
               Navigator.of(context).push(
                 MaterialPageRoute(builder: (_) => const CenterSetupScreen()),
@@ -73,20 +74,20 @@ class ManualInputScreen extends StatelessWidget {
           ),
         ],
       ),
-      backgroundColor: AppTheme.background,
+      backgroundColor: context.bg,
       body: SafeArea(
         child: Column(
           children: [
-            const Padding(
+            Padding(
               padding: EdgeInsets.all(12.0),
               child: Text(
-                "Tap any face to manually edit its 9 sticker colors:",
-                style: TextStyle(color: Colors.white70, fontSize: 14),
+                tr("Tap any face to manually edit its 9 sticker colors:"),
+                style: TextStyle(color: context.ink70, fontSize: 14),
               ),
             ),
             // 6 Faces Grid View
             Expanded(
-              child: GridView.builder(
+              child: ltr(GridView.builder(
                 padding: const EdgeInsets.all(12),
                 gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                   crossAxisCount: 2,
@@ -113,15 +114,15 @@ class ManualInputScreen extends StatelessWidget {
                     child: Container(
                       padding: const EdgeInsets.all(8),
                       decoration: BoxDecoration(
-                        color: AppTheme.surface,
+                        color: context.surface,
                         borderRadius: BorderRadius.circular(12),
                         border: Border.all(color: Color(faceColor.hexValue), width: 2),
                       ),
                       child: Column(
                         children: [
                           Text(
-                            "Face ${index + 1}: ${faceColor.name.toUpperCase()}",
-                            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+                            tr('Face {n}: {color}', {'n': index + 1, 'color': tr(faceColor.name.toUpperCase())}),
+                            style: TextStyle(color: context.ink, fontWeight: FontWeight.bold),
                           ),
                           const SizedBox(height: 8),
                           Expanded(
@@ -150,7 +151,7 @@ class ManualInputScreen extends StatelessWidget {
                     ),
                   );
                 },
-              ),
+              )),
             ),
             // Validation Error Banner if invalid
             if (scanner.validationResult != null && !scanner.validationResult!.isValid)
@@ -163,7 +164,7 @@ class ManualInputScreen extends StatelessWidget {
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Text(
-                  scanner.validationResult!.errorMessage ?? "Invalid cube matrix",
+                  scanner.validationResult!.errorMessage ?? tr("Invalid cube matrix"),
                   style: const TextStyle(color: Colors.redAccent, fontSize: 13),
                 ),
               ),
@@ -178,8 +179,8 @@ class ManualInputScreen extends StatelessWidget {
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Text(
-                  scanner.solutionResult!.error ?? "Pathfinding solver exceeded step limit",
-                  style: const TextStyle(color: Colors.orangeAccent, fontSize: 13),
+                  scanner.solutionResult!.error ?? tr("Pathfinding solver exceeded step limit"),
+                  style: TextStyle(color: context.ink, fontSize: 13),
                 ),
               ),
             // Solve Button
@@ -189,8 +190,8 @@ class ManualInputScreen extends StatelessWidget {
                 width: double.infinity,
                 child: ElevatedButton(
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: AppTheme.accent,
-                    foregroundColor: const Color(0xFF12102A),
+                    backgroundColor: context.accent,
+                    foregroundColor: context.onAccent,
                     padding: const EdgeInsets.symmetric(vertical: 16),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                   ),
@@ -203,8 +204,8 @@ class ManualInputScreen extends StatelessWidget {
                     }
                     await scanner.triggerSolve();
                   },
-                  child: const Text(
-                    "VALIDATE & SOLVE CUBE",
+                  child: Text(
+                    tr("VALIDATE & SOLVE CUBE"),
                     style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                   ),
                 ),

@@ -2,6 +2,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:camera/camera.dart';
 import 'package:provider/provider.dart';
+import '../../core/config/app_config.dart';
 import '../../core/utils/logger.dart';
 import '../../data/database/database_helper.dart';
 import '../../domain/models/cube_color.dart';
@@ -9,6 +10,7 @@ import '../../vision/hsv/yuv_color_sampler.dart';
 import '../state/scanner_provider.dart';
 import '../widgets/calibration_complete_dialog.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/i18n/translations.dart';
 
 /// 6-Color Baseline Calibration Screen
 /// Guides the user through scanning a single sticker of each color to calibrate
@@ -57,7 +59,7 @@ class _ColorCalibrationScreenState extends State<ColorCalibrationScreen> {
           (cam) => cam.lensDirection == CameraLensDirection.back,
           orElse: () => cameras.first,
         ),
-        ResolutionPreset.medium,
+        ResolutionPreset.values.asNameMap()[AppConfig.getString('camera_resolution')] ?? ResolutionPreset.medium,
         enableAudio: false,
         imageFormatGroup: ImageFormatGroup.yuv420,
       );
@@ -126,7 +128,7 @@ class _ColorCalibrationScreenState extends State<ColorCalibrationScreen> {
     final sampleRGB = widget.readSticker != null ? widget.readSticker!() : _latestReading;
     if (sampleRGB == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("The camera is not ready yet. Try again.")),
+        SnackBar(content: Text(tr("The camera is not ready yet. Try again."))),
       );
       return;
     }
@@ -178,15 +180,15 @@ class _ColorCalibrationScreenState extends State<ColorCalibrationScreen> {
   @override
   Widget build(BuildContext context) {
     final currentColor = _calibrationOrder[_currentStep];
-    final colorName = currentColor.name.toUpperCase();
+    final colorName = tr(currentColor.name.toUpperCase());
 
     return Scaffold(
-      backgroundColor: AppTheme.background,
+      backgroundColor: context.bg,
       appBar: AppBar(
         toolbarHeight: 68,
         elevation: 2,
-        title: const Text(
-          "Cube Color Calibration",
+        title: Text(
+          tr("Cube Color Calibration"),
           style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
         ),
         leading: IconButton(
@@ -200,9 +202,9 @@ class _ColorCalibrationScreenState extends State<ColorCalibrationScreen> {
           IconButton(
             icon: Icon(
               _isFlashOn ? Icons.flash_on_rounded : Icons.flash_off_rounded,
-              color: _isFlashOn ? Colors.amberAccent : Colors.white54,
+              color: _isFlashOn ? Colors.amberAccent : context.ink54,
             ),
-            tooltip: _isFlashOn ? "Turn Flash Off" : "Turn Flash On",
+            tooltip: _isFlashOn ? tr("Turn Flash Off") : tr("Turn Flash On"),
             onPressed: _toggleFlashlight,
           ),
         ],
@@ -216,28 +218,28 @@ class _ColorCalibrationScreenState extends State<ColorCalibrationScreen> {
               margin: const EdgeInsets.symmetric(horizontal: 16),
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
               decoration: BoxDecoration(
-                color: AppTheme.surface,
+                color: context.surface,
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: Colors.white12),
+                border: Border.all(color: context.ink12),
               ),
               child: Row(
                 children: [
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                     decoration: BoxDecoration(
-                      color: AppTheme.accent,
+                      color: context.accent,
                       borderRadius: BorderRadius.circular(6),
                     ),
                     child: Text(
-                      "STEP ${_currentStep + 1}/6",
-                      style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 11),
+                      tr('STEP {n}/6', {'n': _currentStep + 1}),
+                      style: TextStyle(color: context.onAccent, fontWeight: FontWeight.bold, fontSize: 11),
                     ),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Text(
-                      "Target: $colorName Sticker",
-                      style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13),
+                      tr('Target: {color} Sticker', {'color': colorName}),
+                      style: TextStyle(color: context.ink, fontWeight: FontWeight.bold, fontSize: 13),
                     ),
                   ),
                 ],
@@ -250,9 +252,9 @@ class _ColorCalibrationScreenState extends State<ColorCalibrationScreen> {
               child: Container(
                 margin: const EdgeInsets.symmetric(horizontal: 16),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF1A1A28),
+                  color: context.surface,
                   borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: Colors.white24),
+                  border: Border.all(color: context.ink24),
                 ),
                 clipBehavior: Clip.antiAlias,
                 child: Stack(
@@ -275,8 +277,8 @@ class _ColorCalibrationScreenState extends State<ColorCalibrationScreen> {
                         },
                       )
                     else
-                      const Center(
-                        child: Icon(Icons.videocam_outlined, size: 48, color: Colors.white24),
+                      Center(
+                        child: Icon(Icons.videocam_outlined, size: 48, color: context.ink24),
                       ),
 
                     // Target Reticle Box
@@ -308,7 +310,7 @@ class _ColorCalibrationScreenState extends State<ColorCalibrationScreen> {
                           borderRadius: BorderRadius.circular(20),
                         ),
                         child: Text(
-                          "Align center box over 1 $colorName square",
+                          tr('Align center box over 1 {color} square', {'color': colorName}),
                           style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600),
                         ),
                       ),
@@ -336,7 +338,7 @@ class _ColorCalibrationScreenState extends State<ColorCalibrationScreen> {
                           color: Color(c.hexValue),
                           shape: BoxShape.circle,
                           border: Border.all(
-                            color: isCurrent ? Colors.white : (isScanned ? const Color(0xFF00E676) : Colors.transparent),
+                            color: isCurrent ? context.ink : (isScanned ? context.success : Colors.transparent),
                             width: isCurrent ? 3.0 : 1.5,
                           ),
                         ),
@@ -348,7 +350,7 @@ class _ColorCalibrationScreenState extends State<ColorCalibrationScreen> {
                       Text(
                         c.name.substring(0, 1).toUpperCase(),
                         style: TextStyle(
-                          color: isCurrent ? Colors.white : Colors.white38,
+                          color: isCurrent ? context.ink : context.ink38,
                           fontSize: 10,
                           fontWeight: FontWeight.bold,
                         ),
@@ -374,8 +376,8 @@ class _ColorCalibrationScreenState extends State<ColorCalibrationScreen> {
                   ),
                   icon: const Icon(Icons.colorize_rounded),
                   label: Text(
-                    "CALIBRATE $colorName",
-                    style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold, letterSpacing: 0.5),
+                    tr('CALIBRATE {color}', {'color': colorName}),
+                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold, letterSpacing: Translations.spacing(0.5)),
                   ),
                   onPressed: _sampleCurrentColor,
                 ),

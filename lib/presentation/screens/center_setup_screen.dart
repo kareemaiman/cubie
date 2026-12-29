@@ -4,6 +4,7 @@ import '../../core/utils/logger.dart';
 import '../../domain/models/cube_color.dart';
 import '../state/scanner_provider.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/i18n/translations.dart';
 
 /// Screen allowing the user to configure their 6 physical cube center colors upfront.
 class CenterSetupScreen extends StatefulWidget {
@@ -118,15 +119,15 @@ class _CenterSetupScreenState extends State<CenterSetupScreen> {
     final isValid = _hasValidSixColors;
 
     return Scaffold(
-      backgroundColor: AppTheme.background,
+      backgroundColor: context.bg,
       appBar: AppBar(
         toolbarHeight: 68,
         elevation: 2,
-        title: const Text("Configure Cube Centers", style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
+        title: Text(tr("Configure Cube Centers"), style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
         actions: [
           TextButton.icon(
-            icon: const Icon(Icons.restore, color: AppTheme.accent, size: 18),
-            label: const Text("BOY Preset", style: TextStyle(color: AppTheme.accent, fontWeight: FontWeight.bold)),
+            icon: Icon(Icons.restore, color: context.accent, size: 18),
+            label: Text(tr("BOY Preset"), style: TextStyle(color: context.accent, fontWeight: FontWeight.bold)),
             onPressed: _applyStandardBoyPreset,
           ),
         ],
@@ -156,19 +157,19 @@ class _CenterSetupScreenState extends State<CenterSetupScreen> {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: AppTheme.surface,
+        color: context.surface,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.white10),
+        border: Border.all(color: context.ink10),
       ),
-      child: const Row(
+      child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(Icons.info_outline_rounded, color: AppTheme.accent, size: 22),
+          Icon(Icons.info_outline_rounded, color: context.accent, size: 22),
           SizedBox(width: 12),
           Expanded(
             child: Text(
-              "Select each face position on the cube net below and choose its center color. Once set, adjacent sides are configured automatically!",
-              style: TextStyle(color: Colors.white70, fontSize: 13, height: 1.35),
+              tr("Select each face position on the cube net below and choose its center color. Once set, adjacent sides are configured automatically!"),
+              style: TextStyle(color: context.ink70, fontSize: 13, height: 1.35),
             ),
           ),
         ],
@@ -181,36 +182,36 @@ class _CenterSetupScreenState extends State<CenterSetupScreen> {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
       decoration: BoxDecoration(
-        color: AppTheme.surface,
+        color: context.surface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.white12),
+        border: Border.all(color: context.ink12),
       ),
       child: Column(
         children: [
           // Row 1: UP (Top)
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
-            children: [_buildCenterTile('UP', 'TOP (U)')],
+            children: [_buildCenterTile('UP', tr('TOP (U)'))],
           ),
           const SizedBox(height: 8),
           // Row 2: LEFT, FRONT, RIGHT, BACK
-          Row(
+          ltr(Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              _buildCenterTile('LEFT', 'LEFT (L)'),
+              _buildCenterTile('LEFT', tr('LEFT (L)')),
               const SizedBox(width: 8),
-              _buildCenterTile('FRONT', 'FRONT (F)'),
+              _buildCenterTile('FRONT', tr('FRONT (F)')),
               const SizedBox(width: 8),
-              _buildCenterTile('RIGHT', 'RIGHT (R)'),
+              _buildCenterTile('RIGHT', tr('RIGHT (R)')),
               const SizedBox(width: 8),
-              _buildCenterTile('BACK', 'BACK (B)'),
+              _buildCenterTile('BACK', tr('BACK (B)')),
             ],
-          ),
+          )),
           const SizedBox(height: 8),
           // Row 3: DOWN (Bottom)
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
-            children: [_buildCenterTile('DOWN', 'BOTTOM (D)')],
+            children: [_buildCenterTile('DOWN', tr('BOTTOM (D)'))],
           ),
         ],
       ),
@@ -230,11 +231,11 @@ class _CenterSetupScreenState extends State<CenterSetupScreen> {
           color: Color(color.hexValue),
           borderRadius: BorderRadius.circular(10),
           border: Border.all(
-            color: isSelected ? AppTheme.accent : Colors.white60,
+            color: isSelected ? context.accent : context.ink60,
             width: isSelected ? 3.5 : 1.5,
           ),
           boxShadow: isSelected
-              ? [const BoxShadow(color: AppTheme.accent, blurRadius: 8, spreadRadius: 1)]
+              ? [BoxShadow(color: context.accent, blurRadius: 8, spreadRadius: 1)]
               : [BoxShadow(color: Colors.black.withOpacity(0.3), blurRadius: 4)],
         ),
         child: Column(
@@ -267,15 +268,15 @@ class _CenterSetupScreenState extends State<CenterSetupScreen> {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: AppTheme.surface,
+        color: context.surface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.white10),
+        border: Border.all(color: context.ink10),
       ),
       child: Column(
         children: [
           Text(
-            "Assign color for: $_selectedPosition",
-            style: const TextStyle(color: AppTheme.accent, fontWeight: FontWeight.bold, fontSize: 13),
+            tr('Assign color for: {position}', {'position': tr(_selectedPosition)}),
+            style: TextStyle(color: context.accent, fontWeight: FontWeight.bold, fontSize: 13),
           ),
           const SizedBox(height: 12),
           Wrap(
@@ -293,7 +294,7 @@ class _CenterSetupScreenState extends State<CenterSetupScreen> {
                     color: Color(c.hexValue),
                     shape: BoxShape.circle,
                     border: Border.all(
-                      color: isCurrent ? AppTheme.accent : Colors.white,
+                      color: isCurrent ? context.accent : context.ink,
                       width: isCurrent ? 3 : 1.5,
                     ),
                     boxShadow: [
@@ -327,13 +328,13 @@ class _CenterSetupScreenState extends State<CenterSetupScreen> {
         borderRadius: BorderRadius.circular(10),
         border: Border.all(color: Colors.redAccent),
       ),
-      child: const Row(
+      child: Row(
         children: [
           Icon(Icons.warning_amber_rounded, color: Colors.redAccent, size: 20),
           SizedBox(width: 8),
           Expanded(
             child: Text(
-              "Each of the 6 face centers must have a unique color.",
+              tr("Each of the 6 face centers must have a unique color."),
               style: TextStyle(color: Colors.redAccent, fontSize: 12, fontWeight: FontWeight.w600),
             ),
           ),
@@ -347,14 +348,14 @@ class _CenterSetupScreenState extends State<CenterSetupScreen> {
       width: double.infinity,
       child: ElevatedButton(
         style: ElevatedButton.styleFrom(
-          backgroundColor: isValid ? AppTheme.accent : Colors.grey.shade800,
-          foregroundColor: const Color(0xFF12102A),
+          backgroundColor: isValid ? context.accent : context.surfaceHigh,
+          foregroundColor: context.onAccent,
           padding: const EdgeInsets.symmetric(vertical: 16),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         ),
         onPressed: isValid ? _confirmCenters : null,
-        child: const Text(
-          "SAVE & CONTINUE TO SCANNER",
+        child: Text(
+          tr("SAVE & CONTINUE TO SCANNER"),
           style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
         ),
       ),

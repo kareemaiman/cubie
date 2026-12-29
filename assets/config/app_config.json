@@ -1,9 +1,15 @@
 {
   "app_name": "Cubie",
-  "version": "1.1.1",
+  "version": "1.2.0",
   "max_solver_moves": 30,
   "max_pathfinding_steps": 40000,
   "solver_timeout_ms": 2000,
   "vision_fps_cap": 15,
-  "default_lighting_preset": "standard_room"
+  "default_lighting_preset": "standard_room",
+  "camera_resolution": "medium",
+  "scramble_length": 20,
+  "timer_inspection_seconds": 15,
+  "timer_hold_ms": 300,
+  "turn_animation_ms": 320,
+  "lesson_step_ms": 900
 }

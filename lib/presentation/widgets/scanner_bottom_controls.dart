@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../domain/models/cube_color.dart';
 import '../screens/manual_input_screen.dart';
 import '../state/scanner_provider.dart';
+import '../../core/i18n/translations.dart';
 
 /// Reusable bottom action bar for camera scanner (Manual Input + Capture Face)
 class ScannerBottomControls extends StatelessWidget {
@@ -33,7 +34,7 @@ class ScannerBottomControls extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(vertical: 16),
               ),
               icon: const Icon(Icons.grid_view_rounded, size: 18),
-              label: const Text("MANUAL INPUT", maxLines: 1, overflow: TextOverflow.ellipsis),
+              label: Text(tr("MANUAL INPUT"), maxLines: 1, overflow: TextOverflow.ellipsis),
               onPressed: () {
                 Navigator.of(context).push(
                   MaterialPageRoute(builder: (_) => const ManualInputScreen()),
@@ -55,8 +56,8 @@ class ScannerBottomControls extends StatelessWidget {
               icon: const Icon(Icons.camera_alt, size: 20),
               label: Text(
                 scanner.scannedFaces.containsKey(targetColor)
-                    ? "NEXT FACE"
-                    : (scanner.currentStepIndex == 5 ? "COMPLETE & SOLVE" : "CAPTURE FACE"),
+                    ? tr("NEXT FACE")
+                    : (scanner.currentStepIndex == 5 ? tr("COMPLETE & SOLVE") : tr("CAPTURE FACE")),
                 style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
               ),
               onPressed: () {

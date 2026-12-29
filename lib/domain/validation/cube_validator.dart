@@ -1,6 +1,7 @@
 import '../../core/utils/logger.dart';
 import '../models/cube_color.dart';
 import '../models/cube_state.dart';
+import '../../core/i18n/translations.dart';
 
 /// Result object returned by [CubeValidator]
 class ValidationResult {
@@ -24,14 +25,14 @@ class CubeValidator {
   /// Validate complete [CubeState]
   static ValidationResult validate(CubeState state) {
     if (state.facelets.length != 54) {
-      return ValidationResult.invalid('Invalid facelet count: ${state.facelets.length} (expected 54)');
+      return ValidationResult.invalid(tr('Invalid facelet count: {n} (expected 54)', {'n': state.facelets.length}));
     }
 
     // 1. Check sticker counts (must have exactly 9 of each color)
     final counts = state.getColorCounts();
     for (final entry in counts.entries) {
       if (entry.value != 9) {
-        final msg = 'Incorrect count for color ${entry.key.name}: found ${entry.value} (expected 9)';
+        final msg = tr('Incorrect count for color {color}: found {n} (expected 9)', {'color': tr(entry.key.name), 'n': entry.value});
         AppLogger.warning('CubeValidator failed: $msg', tag: 'CubeValidator');
         return ValidationResult.invalid(msg);
       }
@@ -47,9 +48,9 @@ class CubeValidator {
 
     final centers = [uCenter, rCenter, fCenter, dCenter, lCenter, bCenter];
     if (centers.toSet().length != 6) {
-      const msg = 'Invalid center colors: all 6 face centers must have distinct colors';
+      final msg = tr('Invalid center colors: all 6 face centers must have distinct colors');
       AppLogger.warning('CubeValidator failed: $msg', tag: 'CubeValidator');
-      return const ValidationResult.invalid(msg);
+      return ValidationResult.invalid(msg);
     }
 
     // 3. Construct 26-Cubie Digital Twin and validate physical piece uniqueness.
@@ -64,9 +65,9 @@ class CubeValidator {
     final digitalTwin = state.toDigitalTwin();
 
     if (!digitalTwin.validatePhysicalIntegrity(oppositePairs: oppositePairs)) {
-      const msg = 'Invalid physical piece configuration: Piece contains duplicate or opposing face colors';
+      final msg = tr('Invalid physical piece configuration: Piece contains duplicate or opposing face colors');
       AppLogger.warning('CubeValidator failed: $msg', tag: 'CubeValidator');
-      return const ValidationResult.invalid(msg);
+      return ValidationResult.invalid(msg);
     }
 
     // 4. Verify all 12 unique physical edges exist exactly once
@@ -90,7 +91,7 @@ class CubeValidator {
       final matchCount = actualEdges.where((e) => e.length == 2 && e.containsAll(expected)).length;
       if (matchCount != 1) {
         final colorNames = expected.map((c) => c.name.toUpperCase()).join('-');
-        final msg = 'Physical edge error: Edge [$colorNames] occurs $matchCount times (expected exactly 1)';
+        final msg = tr('Physical edge error: Edge [{colors}] occurs {n} times (expected exactly 1)', {'colors': colorNames, 'n': matchCount});
         AppLogger.warning('CubeValidator failed: $msg', tag: 'CubeValidator');
         return ValidationResult.invalid(msg);
       }
@@ -113,7 +114,7 @@ class CubeValidator {
       final matchCount = actualCorners.where((c) => c.length == 3 && c.containsAll(expected)).length;
       if (matchCount != 1) {
         final colorNames = expected.map((c) => c.name.toUpperCase()).join('-');
-        final msg = 'Physical corner error: Corner [$colorNames] occurs $matchCount times (expected exactly 1)';
+        final msg = tr('Physical corner error: Corner [{colors}] occurs {n} times (expected exactly 1)', {'colors': colorNames, 'n': matchCount});
         AppLogger.warning('CubeValidator failed: $msg', tag: 'CubeValidator');
         return ValidationResult.invalid(msg);
       }

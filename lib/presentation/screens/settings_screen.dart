@@ -1,11 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import '../../core/config/app_config.dart';
 import '../../core/utils/logger.dart';
 import '../../data/database/database_helper.dart';
+import '../../data/database/language_preference.dart';
+import '../../data/database/theme_preference.dart';
 import '../../domain/models/cube_color.dart';
 import '../state/scanner_provider.dart';
 import 'color_calibration_screen.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/i18n/translations.dart';
 
 /// Settings and Customization Screen
 class SettingsScreen extends StatefulWidget {
@@ -62,7 +66,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     await _loadSettings();
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Active Color Profile Updated!'), duration: Duration(seconds: 1)),
+        SnackBar(content: Text(tr('Active Color Profile Updated!')), duration: Duration(seconds: 1)),
       );
     }
   }
@@ -71,18 +75,18 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: AppTheme.surface,
-        title: const Text('Clear Custom Scrambles?', style: TextStyle(color: Colors.white)),
-        content: const Text(
-          'This will delete all saved user scrambles from SQLite. Built-in presets will remain.',
-          style: TextStyle(color: Colors.white70),
+        backgroundColor: context.surface,
+        title: Text(tr('Clear Custom Scrambles?'), style: TextStyle(color: context.ink)),
+        content: Text(
+          tr('This will delete all saved user scrambles from SQLite. Built-in presets will remain.'),
+          style: TextStyle(color: context.ink70),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('CANCEL')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(tr('CANCEL'))),
           ElevatedButton(
             style: ElevatedButton.styleFrom(backgroundColor: Colors.redAccent),
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('DELETE ALL'),
+            child: Text(tr('DELETE ALL')),
           ),
         ],
       ),
@@ -93,7 +97,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       await db.delete(DatabaseHelper.tableScrambles, where: 'is_preset = 0');
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Custom scrambles cleared.')),
+          SnackBar(content: Text(tr('Custom scrambles cleared.'))),
         );
       }
     }
@@ -102,20 +106,20 @@ class _SettingsScreenState extends State<SettingsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppTheme.background,
+      backgroundColor: context.bg,
       appBar: AppBar(
         toolbarHeight: 68,
         elevation: 2,
-        title: const Text('Settings & Preferences', style: TextStyle(fontWeight: FontWeight.bold)),
+        title: Text(tr('Settings & Preferences'), style: TextStyle(fontWeight: FontWeight.bold)),
       ),
       body: _isLoading
-          ? const Center(child: CircularProgressIndicator(color: AppTheme.accent))
+          ? Center(child: CircularProgressIndicator(color: context.accent))
           : ListView(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
               children: [
-                _buildSectionTitle('COLOR CALIBRATION PROFILES'),
+                _buildSectionTitle(tr('COLOR CALIBRATION PROFILES')),
                 Card(
-                  color: AppTheme.surface,
+                  color: context.surface,
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                   child: Column(
                     children: [
@@ -126,22 +130,22 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         return RadioListTile<String>(
                           value: id,
                           groupValue: _activeProfileId,
-                          activeColor: AppTheme.accent,
-                          title: Text(name, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600)),
+                          activeColor: context.accent,
+                          title: Text(tr(name), style: TextStyle(color: context.ink, fontWeight: FontWeight.w600)),
                           subtitle: Text(
-                            isActive ? 'Currently active profile' : 'Tap to activate',
-                            style: TextStyle(color: isActive ? Colors.cyanAccent : Colors.white38, fontSize: 12),
+                            isActive ? tr('Currently active profile') : tr('Tap to activate'),
+                            style: TextStyle(color: isActive ? context.accent : context.ink38, fontSize: 12),
                           ),
                           onChanged: (val) {
                             if (val != null) _setActiveProfile(val);
                           },
                         );
                       }).toList(),
-                      const Divider(color: Colors.white10),
+                      Divider(color: context.ink10),
                       ListTile(
-                        leading: const Icon(Icons.add_circle_outline_rounded, color: AppTheme.accent),
-                        title: const Text('Create New Calibration Profile', style: TextStyle(color: Colors.white)),
-                        trailing: const Icon(Icons.arrow_forward_ios_rounded, color: Colors.white38, size: 14),
+                        leading: Icon(Icons.add_circle_outline_rounded, color: context.accent),
+                        title: Text(tr('Create New Calibration Profile'), style: TextStyle(color: context.ink)),
+                        trailing: Icon(Icons.arrow_forward_ios_rounded, color: context.ink38, size: 14),
                         onTap: () async {
                           await Navigator.of(context).push(
                             MaterialPageRoute(builder: (_) => const ColorCalibrationScreen()),
@@ -153,24 +157,24 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ),
                 ),
                 const SizedBox(height: 18),
-                _buildSectionTitle('SOLVER & 3D ANIMATION'),
+                _buildSectionTitle(tr('SOLVER & 3D ANIMATION')),
                 Card(
-                  color: AppTheme.surface,
+                  color: context.surface,
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                   child: Column(
                     children: [
                       ListTile(
-                        title: const Text('Slice Turn Animation Speed', style: TextStyle(color: Colors.white)),
-                        subtitle: Text(_animationSpeed, style: const TextStyle(color: Colors.cyanAccent, fontSize: 12)),
+                        title: Text(tr('Slice Turn Animation Speed'), style: TextStyle(color: context.ink)),
+                        subtitle: Text(tr(_animationSpeed), style: TextStyle(color: context.accent, fontSize: 12)),
                         trailing: DropdownButton<String>(
                           value: _animationSpeed,
-                          dropdownColor: AppTheme.surface,
-                          style: const TextStyle(color: Colors.white),
+                          dropdownColor: context.surface,
+                          style: TextStyle(color: context.ink),
                           underline: const SizedBox(),
-                          items: const [
-                            DropdownMenuItem(value: 'Fast', child: Text('Fast (180ms)')),
-                            DropdownMenuItem(value: 'Normal', child: Text('Normal (320ms)')),
-                            DropdownMenuItem(value: 'Slow', child: Text('Slow (600ms)')),
+                          items: [
+                            DropdownMenuItem(value: 'Fast', child: Text(tr('Fast (180ms)'))),
+                            DropdownMenuItem(value: 'Normal', child: Text(tr('Normal (320ms)'))),
+                            DropdownMenuItem(value: 'Slow', child: Text(tr('Slow (600ms)'))),
                           ],
                           onChanged: (val) {
                             if (val != null) setState(() => _animationSpeed = val);
@@ -181,26 +185,64 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ),
                 ),
                 const SizedBox(height: 18),
-                _buildSectionTitle('DATABASE & DATA MANAGEMENT'),
+                _buildSectionTitle(tr('DATABASE & DATA MANAGEMENT')),
                 Card(
-                  color: AppTheme.surface,
+                  color: context.surface,
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                   child: Column(
                     children: [
                       ListTile(
                         leading: const Icon(Icons.delete_sweep_rounded, color: Colors.redAccent),
-                        title: const Text('Clear Custom Saved Scrambles', style: TextStyle(color: Colors.redAccent)),
-                        subtitle: const Text('Removes all user saved scrambles from SQLite', style: TextStyle(color: Colors.white38, fontSize: 12)),
+                        title: Text(tr('Clear Custom Saved Scrambles'), style: TextStyle(color: Colors.redAccent)),
+                        subtitle: Text(tr('Removes all user saved scrambles from SQLite'), style: TextStyle(color: context.ink38, fontSize: 12)),
                         onTap: _confirmClearScrambles,
                       ),
                     ],
                   ),
                 ),
+                const SizedBox(height: 18),
+                _buildSectionTitle(tr('LANGUAGE')),
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(12),
+                    child: SegmentedButton<String>(
+                      segments: [
+                        ButtonSegment(value: '', label: Text(tr('System'))),
+                        const ButtonSegment(value: 'en', label: Text('English')),
+                        const ButtonSegment(value: 'ar', label: Text('العربية')),
+                      ],
+                      selected: {LanguagePreference.locale.value?.languageCode ?? ''},
+                      onSelectionChanged: (choice) async {
+                        await LanguagePreference.choose(choice.first.isEmpty ? null : Locale(choice.first));
+                        if (mounted) setState(() {});
+                      },
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 18),
+                _buildSectionTitle(tr('APPEARANCE')),
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(12),
+                    child: ValueListenableBuilder<ThemeMode>(
+                      valueListenable: ThemePreference.mode,
+                      builder: (context, mode, _) => SegmentedButton<ThemeMode>(
+                        segments: [
+                          ButtonSegment(value: ThemeMode.system, label: Text(tr('System'))),
+                          ButtonSegment(value: ThemeMode.light, label: Text(tr('Light'))),
+                          ButtonSegment(value: ThemeMode.dark, label: Text(tr('Dark'))),
+                        ],
+                        selected: {mode},
+                        onSelectionChanged: (choice) => ThemePreference.choose(choice.first),
+                      ),
+                    ),
+                  ),
+                ),
                 const SizedBox(height: 24),
-                const Center(
+                Center(
                   child: Text(
-                    'Cubie Solver v1.1.1 • Two-Phase Kociemba Engine',
-                    style: TextStyle(color: Colors.white24, fontSize: 12),
+                    tr('Cubie Solver v{version} • Two-Phase Kociemba Engine', {'version': AppConfig.getString('version')}),
+                    style: TextStyle(color: context.ink24, fontSize: 12),
                   ),
                 ),
                 const SizedBox(height: 16),
@@ -214,7 +256,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       padding: const EdgeInsets.only(left: 4, bottom: 8),
       child: Text(
         title,
-        style: const TextStyle(color: Colors.white54, fontSize: 11, fontWeight: FontWeight.bold, letterSpacing: 1.0),
+        style: TextStyle(color: context.ink54, fontSize: 11, fontWeight: FontWeight.bold, letterSpacing: Translations.spacing(1.0)),
       ),
     );
   }

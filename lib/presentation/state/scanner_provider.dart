@@ -8,6 +8,7 @@ import '../../domain/models/facelet.dart';
 import '../../domain/validation/cube_validator.dart';
 import '../../solver/kociemba_solver.dart';
 import '../../vision/color/session_color_balancer.dart';
+import '../../core/i18n/translations.dart';
 
 /// Managed Scanning Face Sequence (Up, Right, Front, Down, Left, Back)
 const List<CubeColor> scanSequence = [
@@ -246,7 +247,7 @@ class ScannerProvider extends ChangeNotifier {
 
     // Enforce center sticker index 4 matches expected face center
     if (finalStickers[4] != faceColor) {
-      _centerMismatchError = "Center sticker cannot be changed! It must be ${faceColor.name.toUpperCase()}.";
+      _centerMismatchError = tr('Center sticker cannot be changed! It must be {color}.', {'color': tr(faceColor.name.toUpperCase())});
       AppLogger.warning(_centerMismatchError!, tag: 'ScannerProvider');
       finalStickers[4] = faceColor;
     } else {
@@ -356,7 +357,7 @@ class ScannerProvider extends ChangeNotifier {
 
         if (!testCube.isSolved) {
           AppLogger.error('Digital Twin Solution Verification Failed!', tag: 'ScannerProvider');
-          _solutionResult = SolutionResult.failure('Verification failed: solution does not solve the digital twin.');
+          _solutionResult = SolutionResult.failure(tr('Verification failed: solution does not solve the digital twin.'));
         }
       }
 

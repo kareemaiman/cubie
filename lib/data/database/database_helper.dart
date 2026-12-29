@@ -4,17 +4,18 @@ import 'package:flutter/foundation.dart';
 import 'package:sqflite/sqflite.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:path/path.dart' as p;
-import 'package:cuber/cuber.dart' as c;
 import '../../core/utils/logger.dart';
 import '../../domain/models/cube_color.dart';
 import '../../domain/models/saved_scramble.dart';
+import 'schema.dart';
+import 'seed_data.dart';
 
 /// SQLite Database Manager for persistent cube scrambles, color calibration baselines, and presets
 class DatabaseHelper {
   static const _dbName = 'cubie_database.db';
   static const _dbVersion = 2;
-  static const tableScrambles = 'saved_scrambles';
-  static const tableColorProfiles = 'color_calibrations';
+  static const tableScrambles = Schema.scrambles;
+  static const tableColorProfiles = Schema.colorProfiles;
 
   static DatabaseHelper? _instance;
   Database? _database;
@@ -60,28 +61,10 @@ class DatabaseHelper {
 
   Future<void> _onCreate(Database db, int version) async {
     AppLogger.info('Creating SQLite table $tableScrambles...', tag: 'DatabaseHelper');
-    await db.execute('''
-      CREATE TABLE $tableScrambles (
-        id TEXT PRIMARY KEY,
-        name TEXT NOT NULL,
-        created_at INTEGER NOT NULL,
-        scanned_faces_json TEXT NOT NULL,
-        center_scheme_json TEXT NOT NULL,
-        singmaster_string TEXT NOT NULL,
-        is_preset INTEGER NOT NULL DEFAULT 0
-      )
-    ''');
+    await db.execute(Schema.createScrambles);
 
     AppLogger.info('Creating SQLite table $tableColorProfiles...', tag: 'DatabaseHelper');
-    await db.execute('''
-      CREATE TABLE $tableColorProfiles (
-        id TEXT PRIMARY KEY,
-        profile_name TEXT NOT NULL,
-        calibrated_rgb_json TEXT NOT NULL,
-        is_active INTEGER NOT NULL DEFAULT 1,
-        updated_at INTEGER NOT NULL
-      )
-    ''');
+    await db.execute(Schema.createColorProfiles);
 
     // Auto-seed classic presets and default color profile
     await _seedPresets(db);
@@ -91,35 +74,21 @@ class DatabaseHelper {
   Future<void> _onUpgrade(Database db, int oldVersion, int newVersion) async {
     if (oldVersion < 2) {
       AppLogger.info('Upgrading SQLite schema to v2 (adding $tableColorProfiles)...', tag: 'DatabaseHelper');
-      await db.execute('''
-        CREATE TABLE IF NOT EXISTS $tableColorProfiles (
-          id TEXT PRIMARY KEY,
-          profile_name TEXT NOT NULL,
-          calibrated_rgb_json TEXT NOT NULL,
-          is_active INTEGER NOT NULL DEFAULT 1,
-          updated_at INTEGER NOT NULL
-        )
-      ''');
+      await db.execute(Schema.createColorProfiles);
       await _seedDefaultColorProfile(db);
     }
   }
 
   Future<void> _seedDefaultColorProfile(Database db) async {
-    final defaultRGB = {
-      'white': [255, 255, 255],
-      'yellow': [255, 220, 0],
-      'red': [230, 20, 40],
-      'green': [0, 200, 90],
-      'orange': [255, 120, 0],
-      'blue': [0, 100, 240],
-    };
+    final profile = SeedData.defaultProfile;
+    if (profile == null) return; // presets.json did not load
 
     await db.insert(
       tableColorProfiles,
       {
-        'id': 'default_cube_profile',
-        'profile_name': 'Default Cube Profile',
-        'calibrated_rgb_json': jsonEncode(defaultRGB),
+        'id': profile['id'],
+        'profile_name': profile['name'],
+        'calibrated_rgb_json': jsonEncode(profile['colors']),
         'is_active': 1,
         'updated_at': DateTime.now().millisecondsSinceEpoch,
       },
@@ -130,31 +99,13 @@ class DatabaseHelper {
   Future<void> _seedPresets(Database db) async {
     AppLogger.info('Seeding classic Rubik\'s Cube presets into SQLite...', tag: 'DatabaseHelper');
 
-    final presets = [
-      _createPreset(
-        id: 'preset_checkerboard',
-        name: 'Checkerboard Pattern',
-        singmaster: 'UDUDUDUDURLRLRLRLRFBFBFBFBFDUDUDUDUDLRLRLRLRLBFBFBFBFB',
-      ),
-      _createPreset(
-        id: 'preset_superflip',
-        name: 'Superflip (God\'s Number 20 Moves)',
-        singmaster: 'UBULURUFURFRBRDRFUFLFRFDFDFDLDRDBDLBLFLBLULBDBDFDLDDDB',
-      ),
-      _createPreset(
-        id: 'preset_cube_in_cube',
-        name: 'Cube in a Cube',
-        singmaster: 'UUUUUUUUURRRRRRRRRFFFFFFFFFDDDDDDDDDLLLLLLLLLBBBBBBBBB',
-      ),
-      _createPreset(
-        id: 'preset_six_spots',
-        name: 'Six-Spots Center Pattern',
-        singmaster: 'RRRRRRRRRGGGGGGGGGOOOOOOOOOYYYYYYYYYBBBBBBBBBWWWWWWWWW',
-      ),
-    ];
-
-    for (final p in presets) {
-      await db.insert(tableScrambles, p.toMap());
+    for (final preset in SeedData.scrambles) {
+      final scramble = _createPreset(
+        id: preset['id'] as String,
+        name: preset['name'] as String,
+        singmaster: preset['facelets'] as String,
+      );
+      await db.insert(tableScrambles, scramble.toMap());
     }
   }
 

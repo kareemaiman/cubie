@@ -1,3 +1,4 @@
+import '../../core/i18n/translations.dart';
 import '../../domain/models/cube_color.dart';
 
 /// Plain-language instructions for one turn in Singmaster notation.
@@ -25,11 +26,11 @@ class MoveText {
   static String describe(String move, Map<CubeColor, CubeColor> colors) {
     if (move.isEmpty) return '';
     final (side, standard) = _faces[move[0]]!;
-    final face = '$side (${(colors[standard] ?? standard).name}) face';
-    if (move.endsWith('2')) return 'Turn the $face halfway: two quarter turns, either direction.';
+    final face = tr('{side} ({color}) face', {'side': tr(side), 'color': tr((colors[standard] ?? standard).name)});
+    if (move.endsWith('2')) return tr('Turn the {face} halfway: two quarter turns, either direction.', {'face': face});
     final (clockwise, counter) = _motion[move[0]]!;
     return move.endsWith("'")
-        ? 'Turn the $face counter-clockwise: $counter.'
-        : 'Turn the $face clockwise: $clockwise.';
+        ? tr('Turn the {face} counter-clockwise: {hint}.', {'face': face, 'hint': tr(counter)})
+        : tr('Turn the {face} clockwise: {hint}.', {'face': face, 'hint': tr(clockwise)});
   }
 }

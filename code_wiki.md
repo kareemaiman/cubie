@@ -73,23 +73,24 @@ graph TD
 - [x] Safe Camera Hardware Lifecycle & Seamless Stream Resume (`_navigateWithCameraPause` in `CameraScannerScreen`).
 - [x] Navigation Drawer (`AppDrawer`) for clean tool hierarchy, categorized navigation, and zero AppBar overflow.
 - [x] Dedicated Settings & Preferences Screen (`SettingsScreen`) with active profile switching and SQLite data management.
-- [x] 100% clean test suite execution (126 passing unit, widget, and integration tests).
+- [x] 100% clean test suite execution (133 passing unit, widget, and integration tests).
 
 - [x] [TASK-10] Center square locked to the target face; brightness-independent color reading, multi-frame smoothing, center-referenced correction after the sixth face, and calibration that samples the camera.
 - [x] [TASK-01] Animated onboarding guide matching the app, shown on first launch (`FirstRunGate`).
 - [x] [TASK-02] U and D turn animations corrected; 3D cube no longer mirrored.
 - [x] [TASK-03] Written algorithm walk-throughs and `LearnSolveScreen`, driven by the layer-by-layer `BeginnerSolver`.
 - [x] [TASK-04] 3D and 2D views use the user's center colors.
+- [x] [TASK-05] Speedcubing timer (`TimerScreen`, `SolveStats`, `SolveTimesStore`).
+- [x] [TASK-06] Light theme with a System / Light / Dark choice (`AppTheme`, `ThemePreference`). Screens take colors from the theme, e.g. `context.ink70`.
+- [x] [TASK-07] English and Arabic. Write texts as `tr('English text')` and add the Arabic to `assets/i18n/ar.json`; `test/translations_test.dart` fails on a missing one.
+- [x] [TASK-08] Data-driven: algorithms, guide slides and presets in `assets/data/`, settings in `assets/config/app_config.json`, tables in `lib/data/database/schema.dart`, loaded by `lib/app_data.dart`. Learn to Solve stages and color-detection thresholds are still in code.
 - [x] [TASK-09] New logo (`scripts/generate_logo.py`), launcher icons and shared `AppTheme`.
 
 ### In-Progress Requirements
 - *(Ready for next iteration)*
 
 ### Backlog & Upcoming Tasks List
-1. **[TASK-05] Speedcubing Timer & Analytics**: Implement a dedicated speedcubing timer with inspection countdown, session history, PB (Personal Best), and Ao5/Ao12 averages.
-2. **[TASK-06] Light Mode Theme Support**: Add a polished, dynamic light mode theme alongside the dark mode aesthetic.
-3. **[TASK-07] Multi-Language (i18n) Localization**: Implement internationalization and multi-language support.
-4. **[TASK-08] Data-Driven Architecture Migration**: Decouple configurations, algorithms, tutorials, and schemas into structured data models/JSON definitions.
+None: every planned task is done.
 
 ---
 

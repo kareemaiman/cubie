@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:cuber/cuber.dart' as c;
+import '../../core/config/app_config.dart';
 import '../../domain/models/cube_color.dart';
 import 'cube_3d_painter.dart';
 
@@ -48,7 +49,7 @@ class _Cube3DViewState extends State<Cube3DView> with SingleTickerProviderStateM
     super.initState();
     _turnController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 320),
+      duration: Duration(milliseconds: AppConfig.getInt('turn_animation_ms')),
     );
     _turnAnimation = CurvedAnimation(
       parent: _turnController,

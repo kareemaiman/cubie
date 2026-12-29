@@ -1,0 +1,60 @@
+{
+  "defaultProfile": {
+    "id": "default_cube_profile",
+    "name": "Default Cube Profile",
+    "colors": {
+      "white": [
+        255,
+        255,
+        255
+      ],
+      "yellow": [
+        255,
+        220,
+        0
+      ],
+      "red": [
+        230,
+        20,
+        40
+      ],
+      "green": [
+        0,
+        200,
+        90
+      ],
+      "orange": [
+        255,
+        120,
+        0
+      ],
+      "blue": [
+        0,
+        100,
+        240
+      ]
+    }
+  },
+  "scrambles": [
+    {
+      "id": "preset_checkerboard",
+      "name": "Checkerboard Pattern",
+      "facelets": "UDUDUDUDURLRLRLRLRFBFBFBFBFDUDUDUDUDLRLRLRLRLBFBFBFBFB"
+    },
+    {
+      "id": "preset_superflip",
+      "name": "Superflip (God's Number 20 Moves)",
+      "facelets": "UBULURUFURFRBRDRFUFLFRFDFDFDLDRDBDLBLFLBLULBDBDFDLDDDB"
+    },
+    {
+      "id": "preset_cube_in_cube",
+      "name": "Cube in a Cube",
+      "facelets": "UUUUUUUUURRRRRRRRRFFFFFFFFFDDDDDDDDDLLLLLLLLLBBBBBBBBB"
+    },
+    {
+      "id": "preset_six_spots",
+      "name": "Six-Spots Center Pattern",
+      "facelets": "RRRRRRRRRGGGGGGGGGOOOOOOOOOYYYYYYYYYBBBBBBBBBWWWWWWWWW"
+    }
+  ]
+}

@@ -7,6 +7,7 @@ import '../state/scanner_provider.dart';
 import '../widgets/algorithm_guide.dart';
 import '../widgets/cube_3d_view.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/i18n/translations.dart';
 
 /// Full-Screen Interactive 3D Algorithm Visualizer and Step-by-Step Player
 /// Supports switching between Target Case Setup and Active Scrambled Cube
@@ -94,7 +95,7 @@ class _AlgorithmVisualizerScreenState extends State<AlgorithmVisualizerScreen> {
   }
 
   String _getMoveExplanation(String move) {
-    if (move.isEmpty) return "Initial State (Pre-Algorithm)";
+    if (move.isEmpty) return tr("Initial State (Pre-Algorithm)");
     final colors = Provider.of<ScannerProvider>(context, listen: false).fromStandardBoy;
     const sides = {
       'U': ('Up', CubeColor.white),
@@ -106,10 +107,13 @@ class _AlgorithmVisualizerScreenState extends State<AlgorithmVisualizerScreen> {
     };
     final (side, standard) = sides[move[0]]!;
     final color = (colors[standard] ?? standard).name;
-    final face = '$side (${color[0].toUpperCase()}${color.substring(1)})';
-    if (move.contains('2')) return "Rotate $face face 180° (Half Turn)";
-    if (move.contains("'")) return "Rotate $face face 90° Counter-Clockwise (Prime)";
-    return "Rotate $face face 90° Clockwise";
+    final face = tr('{side} ({color})', {
+      'side': tr(side == 'Back' ? 'back' : side),
+      'color': Translations.isArabic ? tr(color) : '${color[0].toUpperCase()}${color.substring(1)}',
+    });
+    if (move.contains('2')) return tr('Rotate {face} face 180° (Half Turn)', {'face': face});
+    if (move.contains("'")) return tr('Rotate {face} face 90° Counter-Clockwise (Prime)', {'face': face});
+    return tr('Rotate {face} face 90° Clockwise', {'face': face});
   }
 
   @override
@@ -123,12 +127,12 @@ class _AlgorithmVisualizerScreenState extends State<AlgorithmVisualizerScreen> {
     final isDone = _currentMoveIndex == widget.algorithm.moves.length - 1;
 
     return Scaffold(
-      backgroundColor: AppTheme.background,
+      backgroundColor: context.bg,
       appBar: AppBar(
         toolbarHeight: 68,
         elevation: 2,
         title: Text(
-          widget.algorithm.name,
+          tr(widget.algorithm.name),
           overflow: TextOverflow.ellipsis,
           style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
         ),
@@ -136,14 +140,14 @@ class _AlgorithmVisualizerScreenState extends State<AlgorithmVisualizerScreen> {
           IconButton(
             icon: Icon(
               _loopPlayback ? Icons.repeat_one_rounded : Icons.repeat_rounded,
-              color: _loopPlayback ? AppTheme.accent : Colors.white60,
+              color: _loopPlayback ? context.accent : context.ink60,
             ),
-            tooltip: "Toggle Loop Playback",
+            tooltip: tr("Toggle Loop Playback"),
             onPressed: () => setState(() => _loopPlayback = !_loopPlayback),
           ),
           IconButton(
-            icon: const Icon(Icons.refresh_rounded, color: AppTheme.accent),
-            tooltip: "Reset Algorithm",
+            icon: Icon(Icons.refresh_rounded, color: context.accent),
+            tooltip: tr("Reset Algorithm"),
             onPressed: _reset,
           ),
         ],
@@ -156,9 +160,9 @@ class _AlgorithmVisualizerScreenState extends State<AlgorithmVisualizerScreen> {
               // Cube Mode Selector: Target Setup Case vs Active Scrambled Cube
               Container(
                 decoration: BoxDecoration(
-                  color: AppTheme.surface,
+                  color: context.surface,
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: Colors.white12),
+                  border: Border.all(color: context.ink12),
                 ),
                 child: Row(
                   children: [
@@ -171,13 +175,13 @@ class _AlgorithmVisualizerScreenState extends State<AlgorithmVisualizerScreen> {
                         child: Container(
                           padding: const EdgeInsets.symmetric(vertical: 8),
                           decoration: BoxDecoration(
-                            color: !_useActiveScrambledCube ? AppTheme.accent : Colors.transparent,
+                            color: !_useActiveScrambledCube ? context.accent : Colors.transparent,
                             borderRadius: BorderRadius.circular(10),
                           ),
-                          child: const Center(
+                          child: Center(
                             child: Text(
-                              "Target Case Setup",
-                              style: TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold),
+                              tr("Target Case Setup"),
+                              style: TextStyle(color: !_useActiveScrambledCube ? context.onAccent : context.ink, fontSize: 12, fontWeight: FontWeight.bold),
                             ),
                           ),
                         ),
@@ -192,14 +196,14 @@ class _AlgorithmVisualizerScreenState extends State<AlgorithmVisualizerScreen> {
                         child: Container(
                           padding: const EdgeInsets.symmetric(vertical: 8),
                           decoration: BoxDecoration(
-                            color: _useActiveScrambledCube ? const Color(0xFF00E676) : Colors.transparent,
+                            color: _useActiveScrambledCube ? context.success : Colors.transparent,
                             borderRadius: BorderRadius.circular(10),
                           ),
                           child: Center(
                             child: Text(
-                              "Active Scrambled Cube",
+                              tr("Active Scrambled Cube"),
                               style: TextStyle(
-                                color: _useActiveScrambledCube ? Colors.black : Colors.white70,
+                                color: _useActiveScrambledCube ? context.onAccent : context.ink70,
                                 fontSize: 12,
                                 fontWeight: FontWeight.bold,
                               ),
@@ -218,9 +222,9 @@ class _AlgorithmVisualizerScreenState extends State<AlgorithmVisualizerScreen> {
                 width: double.infinity,
                 padding: const EdgeInsets.symmetric(vertical: 10),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF1A1A28),
+                  color: context.surface,
                   borderRadius: BorderRadius.circular(18),
-                  border: Border.all(color: Colors.white10),
+                  border: Border.all(color: context.ink10),
                 ),
                 child: Column(
                   children: [
@@ -232,9 +236,9 @@ class _AlgorithmVisualizerScreenState extends State<AlgorithmVisualizerScreen> {
                       size: 230,
                     ),
                     const SizedBox(height: 6),
-                    const Text(
-                      "Drag in 3D to rotate perspective",
-                      style: TextStyle(color: Colors.white38, fontSize: 11),
+                    Text(
+                      tr("Drag in 3D to rotate perspective"),
+                      style: TextStyle(color: context.ink38, fontSize: 11),
                     ),
                   ],
                 ),
@@ -246,10 +250,10 @@ class _AlgorithmVisualizerScreenState extends State<AlgorithmVisualizerScreen> {
                 width: double.infinity,
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                 decoration: BoxDecoration(
-                  color: AppTheme.surface,
+                  color: context.surface,
                   borderRadius: BorderRadius.circular(14),
                   border: Border.all(
-                    color: isDone ? const Color(0xFF00E676) : AppTheme.accent.withOpacity(0.5),
+                    color: isDone ? context.success : context.accent.withOpacity(0.5),
                   ),
                 ),
                 child: Row(
@@ -258,14 +262,14 @@ class _AlgorithmVisualizerScreenState extends State<AlgorithmVisualizerScreen> {
                       width: 44,
                       height: 44,
                       decoration: BoxDecoration(
-                        color: isDone ? const Color(0xFF00E676).withOpacity(0.2) : AppTheme.accent.withOpacity(0.2),
+                        color: isDone ? context.success.withOpacity(0.2) : context.accent.withOpacity(0.2),
                         borderRadius: BorderRadius.circular(10),
                       ),
                       child: Center(
                         child: Text(
                           isDone ? "✓" : (currentMove.isNotEmpty ? currentMove : "•"),
                           style: TextStyle(
-                            color: isDone ? const Color(0xFF00E676) : AppTheme.accent,
+                            color: isDone ? context.success : context.accent,
                             fontSize: 18,
                             fontWeight: FontWeight.bold,
                             fontFamily: 'monospace',
@@ -280,19 +284,19 @@ class _AlgorithmVisualizerScreenState extends State<AlgorithmVisualizerScreen> {
                         children: [
                           Text(
                             isDone
-                                ? "Algorithm Complete!"
-                                : "Move ${_currentMoveIndex + 1} of ${widget.algorithm.moveCount}",
+                                ? tr("Algorithm Complete!")
+                                : tr('Move {n} of {total}', {'n': _currentMoveIndex + 1, 'total': widget.algorithm.moveCount}),
                             style: TextStyle(
-                              color: isDone ? const Color(0xFF00E676) : Colors.white54,
+                              color: isDone ? context.success : context.ink54,
                               fontSize: 11,
                               fontWeight: FontWeight.bold,
                             ),
                           ),
                           const SizedBox(height: 2),
                           Text(
-                            isDone ? "Case resolved successfully" : _getMoveExplanation(currentMove),
-                            style: const TextStyle(
-                              color: Colors.white,
+                            isDone ? tr("Case resolved successfully") : _getMoveExplanation(currentMove),
+                            style: TextStyle(
+                              color: context.ink,
                               fontSize: 13,
                               fontWeight: FontWeight.w600,
                             ),
@@ -306,7 +310,7 @@ class _AlgorithmVisualizerScreenState extends State<AlgorithmVisualizerScreen> {
               const SizedBox(height: 12),
 
               // Move Ribbon Selector
-              SingleChildScrollView(
+              ltr(SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
                 child: Row(
                   children: [
@@ -317,11 +321,11 @@ class _AlgorithmVisualizerScreenState extends State<AlgorithmVisualizerScreen> {
                         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
                         margin: const EdgeInsets.only(right: 6),
                         decoration: BoxDecoration(
-                          color: _currentMoveIndex == -1 ? AppTheme.accent : AppTheme.surface,
+                          color: _currentMoveIndex == -1 ? context.accent : context.surface,
                           borderRadius: BorderRadius.circular(8),
-                          border: Border.all(color: Colors.white24),
+                          border: Border.all(color: context.ink24),
                         ),
-                        child: const Text("SETUP", style: TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold)),
+                        child: Text(tr("SETUP"), style: TextStyle(color: _currentMoveIndex == -1 ? context.onAccent : context.ink, fontSize: 11, fontWeight: FontWeight.bold)),
                       ),
                     ),
                     ...List.generate(widget.algorithm.moves.length, (idx) {
@@ -335,17 +339,17 @@ class _AlgorithmVisualizerScreenState extends State<AlgorithmVisualizerScreen> {
                           margin: const EdgeInsets.only(right: 6),
                           decoration: BoxDecoration(
                             color: isCurrent
-                                ? AppTheme.accent
-                                : (isPassed ? AppTheme.surfaceHigh : AppTheme.surface),
+                                ? context.accent
+                                : (isPassed ? context.surfaceHigh : context.surface),
                             borderRadius: BorderRadius.circular(8),
                             border: Border.all(
-                              color: isCurrent ? Colors.white : (isPassed ? AppTheme.accent.withOpacity(0.3) : Colors.white12),
+                              color: isCurrent ? context.ink : (isPassed ? context.accent.withOpacity(0.3) : context.ink12),
                             ),
                           ),
                           child: Text(
                             move,
                             style: TextStyle(
-                              color: isCurrent ? Colors.black : Colors.white,
+                              color: isCurrent ? context.onAccent : context.ink,
                               fontWeight: FontWeight.bold,
                               fontSize: 13,
                               fontFamily: 'monospace',
@@ -356,60 +360,60 @@ class _AlgorithmVisualizerScreenState extends State<AlgorithmVisualizerScreen> {
                     }),
                   ],
                 ),
-              ),
+              )),
               const SizedBox(height: 14),
 
               // Playback Control Bar
-              Row(
+              ltr(Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   IconButton(
-                    icon: const Icon(Icons.skip_previous_rounded, color: Colors.white, size: 28),
+                    icon: Icon(Icons.skip_previous_rounded, color: context.ink, size: 28),
                     onPressed: _prevMove,
                   ),
                   const SizedBox(width: 8),
                   ElevatedButton(
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: AppTheme.accent,
+                      backgroundColor: context.accent,
                       shape: const CircleBorder(),
                       padding: const EdgeInsets.all(14),
                     ),
                     onPressed: _togglePlayPause,
-                    child: Icon(_isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded, color: Colors.white, size: 28),
+                    child: Icon(_isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded, color: context.onAccent, size: 28),
                   ),
                   const SizedBox(width: 8),
                   IconButton(
-                    icon: const Icon(Icons.skip_next_rounded, color: Colors.white, size: 28),
+                    icon: Icon(Icons.skip_next_rounded, color: context.ink, size: 28),
                     onPressed: _nextMove,
                   ),
                   const SizedBox(width: 14),
                   PopupMenuButton<double>(
                     initialValue: _playbackSpeed,
-                    tooltip: "Playback Speed",
+                    tooltip: tr("Playback Speed"),
                     onSelected: (s) {
                       setState(() => _playbackSpeed = s);
                       if (_isPlaying) _startPlaybackTimer();
                     },
-                    itemBuilder: (_) => const [
-                      PopupMenuItem(value: 0.5, child: Text("0.5x (Slow)")),
-                      PopupMenuItem(value: 1.0, child: Text("1.0x (Normal)")),
-                      PopupMenuItem(value: 2.0, child: Text("2.0x (Fast)")),
+                    itemBuilder: (_) => [
+                      PopupMenuItem(value: 0.5, child: Text(tr("0.5x (Slow)"))),
+                      PopupMenuItem(value: 1.0, child: Text(tr("1.0x (Normal)"))),
+                      PopupMenuItem(value: 2.0, child: Text(tr("2.0x (Fast)"))),
                     ],
                     child: Container(
                       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                       decoration: BoxDecoration(
-                        color: AppTheme.surface,
+                        color: context.surface,
                         borderRadius: BorderRadius.circular(8),
-                        border: Border.all(color: Colors.white24),
+                        border: Border.all(color: context.ink24),
                       ),
                       child: Text(
                         "${_playbackSpeed}x",
-                        style: const TextStyle(color: AppTheme.accent, fontWeight: FontWeight.bold, fontSize: 12),
+                        style: TextStyle(color: context.accent, fontWeight: FontWeight.bold, fontSize: 12),
                       ),
                     ),
                   ),
                 ],
-              ),
+              )),
               const SizedBox(height: 16),
 
               AlgorithmGuide(

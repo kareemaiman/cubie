@@ -1,6 +1,7 @@
 import 'dart:collection';
 
 import 'facelet_moves.dart';
+import '../core/i18n/translations.dart';
 
 /// A short group of turns with one purpose, e.g. placing one corner.
 class SolveSegment {
@@ -163,7 +164,7 @@ class BeginnerSolver {
     var moves = sequence.split(' ');
     final result = <String, List<String>>{};
     for (final side in sides) {
-      result['$name, $side side facing you'] = moves;
+      result[tr('{name}, {side} side facing you', {'name': tr(name), 'side': tr(side)})] = moves;
       moves = [for (final m in moves) '${next[m[0]] ?? m[0]}${m.substring(1)}'];
     }
     return result;

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/i18n/translations.dart';
 
 /// Confirmation shown once all six colors have been calibrated
 class CalibrationCompleteDialog extends StatelessWidget {
@@ -10,34 +11,33 @@ class CalibrationCompleteDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      backgroundColor: AppTheme.surface,
+      backgroundColor: context.surface,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      title: const Row(
+      title: Row(
         children: [
-          Icon(Icons.check_circle_rounded, color: Color(0xFF00E676)),
+          Icon(Icons.check_circle_rounded, color: context.success),
           SizedBox(width: 10),
           Expanded(
             child: Text(
-              "Calibration Complete!",
-              style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
+              tr("Calibration Complete!"),
+              style: TextStyle(color: context.ink, fontSize: 16, fontWeight: FontWeight.bold),
               overflow: TextOverflow.ellipsis,
             ),
           ),
         ],
       ),
-      content: const Text(
-        "Your custom color profile has been saved to SQLite and applied. "
-        "You only need to calibrate once for this cube!",
-        style: TextStyle(color: Colors.white70, fontSize: 13),
+      content: Text(
+        tr("Your custom color profile has been saved to SQLite and applied. You only need to calibrate once for this cube!"),
+        style: TextStyle(color: context.ink70, fontSize: 13),
       ),
       actions: [
         ElevatedButton(
           style: ElevatedButton.styleFrom(
-            backgroundColor: AppTheme.accent,
+            backgroundColor: context.accent,
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
           ),
           onPressed: onStartScanning,
-          child: const Text("START SCANNING", style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+          child: Text(tr("START SCANNING"), style: TextStyle(color: context.onAccent, fontWeight: FontWeight.bold)),
         ),
       ],
     );

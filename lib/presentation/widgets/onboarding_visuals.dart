@@ -3,6 +3,7 @@ import '../../core/theme/app_theme.dart';
 import '../../domain/models/cube_algorithm.dart';
 import '../../domain/models/cube_color.dart';
 import 'cube_3d_view.dart';
+import '../../core/i18n/translations.dart';
 
 /// Animated illustration of one tutorial slide. Plays once, tap to replay.
 class OnboardingVisual extends StatefulWidget {
@@ -103,10 +104,10 @@ class _OnboardingVisualState extends State<OnboardingVisual> with SingleTickerPr
                 padding: const EdgeInsets.symmetric(vertical: 4),
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  color: i == current ? AppTheme.accent : AppTheme.surfaceHigh,
+                  color: i == current ? context.accent : context.surfaceHigh,
                   borderRadius: BorderRadius.circular(8),
                 ),
-                child: Text(_trigger[i], style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+                child: Text(_trigger[i], style: TextStyle(color: i == current ? context.onAccent : context.ink, fontWeight: FontWeight.bold)),
               ),
           ],
         ),
@@ -135,14 +136,14 @@ class _OnboardingVisualState extends State<OnboardingVisual> with SingleTickerPr
             mainAxisAlignment: MainAxisAlignment.center,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Face ${index + 1} of 6', style: const TextStyle(color: Colors.white54, fontSize: 12)),
+              Text(tr('Face {n} of 6', {'n': index + 1}), style: TextStyle(color: context.ink54, fontSize: 12)),
               const SizedBox(height: 4),
               Text(
-                '${face.name.toUpperCase()} center',
-                style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w800),
+                tr('{color} center', {'color': tr(face.name.toUpperCase())}),
+                style: TextStyle(color: context.ink, fontSize: 15, fontWeight: FontWeight.w800),
               ),
               const SizedBox(height: 2),
-              Text('${top.name.toUpperCase()} on top', style: const TextStyle(color: Colors.white70, fontSize: 13)),
+              Text(tr('{color} on top', {'color': tr(top.name.toUpperCase())}), style: TextStyle(color: context.ink70, fontSize: 13)),
             ],
           ),
         ),
@@ -193,8 +194,8 @@ class _OnboardingVisualState extends State<OnboardingVisual> with SingleTickerPr
         ),
         const SizedBox(height: 10),
         Text(
-          fixed ? 'Fixed' : 'Tap the wrong sticker',
-          style: TextStyle(color: fixed ? AppTheme.success : Colors.white70, fontSize: 12),
+          fixed ? tr('Fixed') : tr('Tap the wrong sticker'),
+          style: TextStyle(color: fixed ? context.success : context.ink70, fontSize: 12),
         ),
       ],
     );
@@ -229,7 +230,7 @@ class _OnboardingVisualState extends State<OnboardingVisual> with SingleTickerPr
               width: 30,
               height: 30,
               decoration: BoxDecoration(
-                color: colors[i] == null ? AppTheme.surfaceHigh : Color(colors[i]!.hexValue),
+                color: colors[i] == null ? context.surfaceHigh : Color(colors[i]!.hexValue),
                 borderRadius: BorderRadius.circular(5),
                 border: ring != null && i == ringAt ? Border.all(color: Color(ring.hexValue), width: 3) : null,
               ),

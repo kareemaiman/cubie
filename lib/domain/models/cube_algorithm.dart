@@ -32,6 +32,18 @@ class CubeAlgorithm {
     this.customSetupMoves,
   });
 
+  factory CubeAlgorithm.fromJson(Map<String, dynamic> json) => CubeAlgorithm(
+        id: json['id'] as String,
+        name: json['name'] as String,
+        level: AlgorithmLevel.values.byName(json['level'] as String),
+        category: json['category'] as String,
+        moves: List<String>.from(json['moves'] as List),
+        description: json['description'] as String,
+        recognitionPattern: json['recognitionPattern'] as String,
+        fingerTricksTips: json['fingerTricksTips'] as String,
+        customSetupMoves: (json['customSetupMoves'] as List?)?.cast<String>(),
+      );
+
   /// Move sequence formatted as a single string (e.g. "R U R' U'")
   String get moveSequenceString => moves.join(' ');
 

@@ -1,5 +1,4 @@
 import 'dart:convert';
-import 'package:flutter/services.dart';
 
 /// Centralized Configuration Manager
 /// Loads and exposes application-wide constants, vision thresholds, and solver settings.
@@ -9,23 +8,26 @@ class AppConfig {
   /// Default fallback configuration
   static final Map<String, dynamic> _defaults = {
     "app_name": "Cubie",
-    "version": "1.1.1",
+    "version": "1.2.0",
     "max_solver_moves": 30,
-    "max_pathfinding_steps": 300000,
+    "max_pathfinding_steps": 40000,
     "solver_timeout_ms": 2000,
     "vision_fps_cap": 15,
-    "default_lighting_preset": "standard_room"
+    "default_lighting_preset": "standard_room",
+    "camera_resolution": "medium",
+    "scramble_length": 20,
+    "timer_inspection_seconds": 15,
+    "timer_hold_ms": 300,
+    "turn_animation_ms": 320,
+    "lesson_step_ms": 900
   };
 
-  /// Load configuration from asset JSON or fallback defaults
-  static Future<void> initialize() async {
-    try {
-      final jsonString = await rootBundle.loadString('assets/config/app_config.json');
-      _config = json.decode(jsonString);
-    } catch (_) {
-      // Use fallback defaults if asset file is not yet available
-      _config = Map<String, dynamic>.from(_defaults);
-    }
+  /// The fallback values, so a test can compare them with the file.
+  static Map<String, dynamic> get defaults => Map.unmodifiable(_defaults);
+
+  /// Takes the settings from [text] (assets/config/app_config.json).
+  static void loadJson(String text) {
+    _config = json.decode(text) as Map<String, dynamic>;
   }
 
   /// Read dynamic string value

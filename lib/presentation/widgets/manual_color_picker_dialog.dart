@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../domain/models/cube_color.dart';
 import '../../domain/models/dynamic_face_orientor.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/i18n/translations.dart';
 
 /// Manual Sticker Color Override Dialog Widget
 /// Allows users to quickly customize and correct the 9 sticker colors of a single cube face.
@@ -45,7 +46,7 @@ class _ManualColorPickerDialogState extends State<ManualColorPickerDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      backgroundColor: AppTheme.surface,
+      backgroundColor: context.surface,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       title: Row(
         children: [
@@ -55,13 +56,13 @@ class _ManualColorPickerDialogState extends State<ManualColorPickerDialog> {
             decoration: BoxDecoration(
               color: Color(widget.faceColor.hexValue),
               shape: BoxShape.circle,
-              border: Border.all(color: Colors.white, width: 1.5),
+              border: Border.all(color: context.ink, width: 1.5),
             ),
           ),
           const SizedBox(width: 10),
           Text(
-            "Edit Face (${widget.faceColor.name.toUpperCase()})",
-            style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
+            tr('Edit Face ({color})', {'color': tr(widget.faceColor.name.toUpperCase())}),
+            style: TextStyle(color: context.ink, fontSize: 18, fontWeight: FontWeight.bold),
           ),
         ],
       ),
@@ -69,16 +70,16 @@ class _ManualColorPickerDialogState extends State<ManualColorPickerDialog> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Text(
-              "Tap a sticker cell, then select a color below to update it:",
-              style: TextStyle(color: Colors.white70, fontSize: 13),
+            Text(
+              tr("Tap a sticker cell, then select a color below to update it:"),
+              style: TextStyle(color: context.ink70, fontSize: 13),
             ),
             const SizedBox(height: 16),
             // 3x3 Grid Matrix of Facelet Stickers
             SizedBox(
               width: 210,
               height: 210,
-              child: GridView.builder(
+              child: ltr(GridView.builder(
                 physics: const NeverScrollableScrollPhysics(),
                 gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                   crossAxisCount: 3,
@@ -97,11 +98,11 @@ class _ManualColorPickerDialogState extends State<ManualColorPickerDialog> {
                         color: Color(color.hexValue),
                         borderRadius: BorderRadius.circular(8),
                         border: Border.all(
-                          color: isSelected ? AppTheme.accent : (isCenter ? Colors.white : Colors.white54),
+                          color: isSelected ? context.accent : (isCenter ? context.ink : context.ink54),
                           width: isSelected ? 3.5 : (isCenter ? 2.5 : 1.5),
                         ),
                         boxShadow: isSelected
-                            ? [const BoxShadow(color: AppTheme.accent, blurRadius: 8, spreadRadius: 1)]
+                            ? [BoxShadow(color: context.accent, blurRadius: 8, spreadRadius: 1)]
                             : null,
                       ),
                       child: Center(
@@ -119,7 +120,7 @@ class _ManualColorPickerDialogState extends State<ManualColorPickerDialog> {
                     ),
                   );
                 },
-              ),
+              )),
             ),
             const SizedBox(height: 20),
             // Color Palette Picker Buttons
@@ -142,7 +143,7 @@ class _ManualColorPickerDialogState extends State<ManualColorPickerDialog> {
                     decoration: BoxDecoration(
                       color: Color(color.hexValue),
                       shape: BoxShape.circle,
-                      border: Border.all(color: Colors.white, width: 2),
+                      border: Border.all(color: context.ink24, width: 2),
                       boxShadow: [
                         BoxShadow(
                           color: Colors.black.withOpacity(0.4),
@@ -171,8 +172,8 @@ class _ManualColorPickerDialogState extends State<ManualColorPickerDialog> {
       ),
       actions: [
         IconButton(
-          tooltip: "Rotate Face 90° Clockwise",
-          icon: const Icon(Icons.rotate_right, color: AppTheme.accent),
+          tooltip: tr("Rotate Face 90° Clockwise"),
+          icon: Icon(Icons.rotate_right, color: context.accent),
           onPressed: () {
             setState(() {
               _stickers = DynamicFaceOrientor.rotateClockwise(_stickers);
@@ -181,12 +182,12 @@ class _ManualColorPickerDialogState extends State<ManualColorPickerDialog> {
         ),
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text("CANCEL", style: TextStyle(color: Colors.white60)),
+          child: Text(tr("CANCEL"), style: TextStyle(color: context.ink60)),
         ),
         ElevatedButton(
           style: ElevatedButton.styleFrom(
-            backgroundColor: AppTheme.accent,
-            foregroundColor: const Color(0xFF12102A),
+            backgroundColor: context.accent,
+            foregroundColor: context.onAccent,
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
           ),
@@ -194,7 +195,7 @@ class _ManualColorPickerDialogState extends State<ManualColorPickerDialog> {
             widget.onSaved(_stickers);
             Navigator.of(context).pop();
           },
-          child: const Text("SAVE FACE", style: TextStyle(fontWeight: FontWeight.bold)),
+          child: Text(tr("SAVE FACE"), style: TextStyle(fontWeight: FontWeight.bold)),
         ),
       ],
     );

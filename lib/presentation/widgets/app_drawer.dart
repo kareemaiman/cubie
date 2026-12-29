@@ -6,8 +6,10 @@ import '../screens/learn_solve_screen.dart';
 import '../screens/manual_input_screen.dart';
 import '../screens/onboarding_tutorial_screen.dart';
 import '../screens/settings_screen.dart';
+import '../screens/timer_screen.dart';
 import 'saved_scrambles_modal.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/i18n/translations.dart';
 
 /// Navigation Drawer organizing application features and tools
 class AppDrawer extends StatelessWidget {
@@ -30,75 +32,82 @@ class AppDrawer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Drawer(
-      backgroundColor: AppTheme.background,
+      backgroundColor: context.bg,
       child: ListView(
         padding: EdgeInsets.zero,
         children: [
-          _buildHeader(),
-          _buildSectionHeader('SCANNING & CUBE SETUP'),
-          _buildTile(
+          _buildHeader(context),
+          _buildSectionHeader(context, tr('SCANNING & CUBE SETUP')),
+          _buildTile(context, 
             icon: Icons.grid_view_rounded,
-            color: const Color(0xFF00E676),
-            title: 'Manual Input Grid',
-            subtitle: 'Direct 54-facelet sticker editor',
+            color: context.success,
+            title: tr('Manual Input Grid'),
+            subtitle: tr('Direct 54-facelet sticker editor'),
             onTap: () => _navigate(context, const ManualInputScreen()),
           ),
-          _buildTile(
+          _buildTile(context, 
             icon: Icons.colorize_rounded,
-            color: Colors.cyanAccent,
-            title: 'Color Calibration',
-            subtitle: '6-color baseline reticle wizard',
+            color: context.accent,
+            title: tr('Color Calibration'),
+            subtitle: tr('6-color baseline reticle wizard'),
             onTap: () => _navigate(context, const ColorCalibrationScreen()),
           ),
-          _buildTile(
+          _buildTile(context, 
             icon: Icons.tune_rounded,
-            color: AppTheme.accent,
-            title: 'Configure Cube Centers',
-            subtitle: 'Set custom physical color scheme',
+            color: context.accent,
+            title: tr('Configure Cube Centers'),
+            subtitle: tr('Set custom physical color scheme'),
             onTap: () => _navigate(context, const CenterSetupScreen()),
           ),
-          const Divider(color: Colors.white10, height: 24),
-          _buildSectionHeader('PERSISTENCE & PRESETS'),
-          _buildTile(
+          Divider(color: context.ink10, height: 24),
+          _buildSectionHeader(context, tr('PERSISTENCE & PRESETS')),
+          _buildTile(context, 
             icon: Icons.bookmark_rounded,
             color: Colors.pinkAccent,
-            title: 'Saved Scrambles & Presets',
-            subtitle: 'Superflip, Checkerboard & custom states',
+            title: tr('Saved Scrambles & Presets'),
+            subtitle: tr('Superflip, Checkerboard & custom states'),
             onTap: () {
               Navigator.of(context).pop();
               SavedScramblesModal.show(context);
             },
           ),
-          const Divider(color: Colors.white10, height: 24),
-          _buildSectionHeader('LEARNING & ALGORITHMS'),
-          _buildTile(
+          Divider(color: context.ink10, height: 24),
+          _buildSectionHeader(context, tr('LEARNING & ALGORITHMS')),
+          _buildTile(context, 
+            icon: Icons.timer_rounded,
+            color: Colors.teal,
+            title: tr('Speedcubing Timer'),
+            subtitle: tr('Scrambles, inspection & records'),
+            onTap: () => _navigate(context, const TimerScreen()),
+          ),
+          _buildTile(context, 
             icon: Icons.school_rounded,
-            color: AppTheme.success,
-            title: 'Learn to Solve',
-            subtitle: 'Your cube, stage by stage',
+            color: context.success,
+            title: tr('Learn to Solve'),
+            subtitle: tr('Your cube, stage by stage'),
             onTap: () => _navigate(context, const LearnSolveScreen()),
           ),
-          _buildTile(
+          _buildTile(context, 
             icon: Icons.menu_book_rounded,
-            color: AppTheme.accent,
-            title: 'Algorithm Library',
-            subtitle: '3-tier CFOP & interactive 3D visualizer',
+            color: context.accent,
+            title: tr('Algorithm Library'),
+            subtitle: tr('3-tier CFOP & interactive 3D visualizer'),
             onTap: () => _navigate(context, const AlgorithmLibraryScreen()),
           ),
-          _buildTile(
+          _buildTile(context, 
             icon: Icons.help_outline_rounded,
             color: Colors.orangeAccent,
-            title: 'User Guide & Tutorial',
-            subtitle: 'Scanning tips and solving rules',
+            title: tr('User Guide & Tutorial'),
+            subtitle: tr('Scanning tips and solving rules'),
             onTap: () => _navigate(context, const OnboardingTutorialScreen()),
           ),
-          const Divider(color: Colors.white10, height: 24),
-          _buildSectionHeader('PREFERENCES'),
-          _buildTile(
+          Divider(color: context.ink10, height: 24),
+          _buildSectionHeader(context, tr('PREFERENCES')),
+          _buildTile(context, 
             icon: Icons.settings_rounded,
-            color: Colors.white70,
-            title: 'Settings',
-            subtitle: 'Color profiles, defaults & SQLite data',
+            color: context.ink70,
+            title: tr('Settings'),
+            subtitle: tr('Color profiles, defaults & SQLite data'),
             onTap: () => _navigate(context, const SettingsScreen()),
           ),
           const SizedBox(height: 24),
@@ -107,11 +116,11 @@ class AppDrawer extends StatelessWidget {
     );
   }
 
-  Widget _buildHeader() {
+  Widget _buildHeader(BuildContext context) {
     return Container(
       padding: const EdgeInsets.fromLTRB(20, 48, 20, 20),
-      color: AppTheme.surface,
-      child: const Column(
+      color: context.surface,
+      child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
@@ -120,8 +129,8 @@ class AppDrawer extends StatelessWidget {
               SizedBox(width: 10),
               Expanded(
                 child: Text(
-                  'Cubie Solver Pro',
-                  style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
+                  tr('Cubie Solver Pro'),
+                  style: TextStyle(color: context.ink, fontSize: 18, fontWeight: FontWeight.bold),
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
@@ -129,30 +138,30 @@ class AppDrawer extends StatelessWidget {
           ),
           SizedBox(height: 6),
           Text(
-            'Computer Vision & Kociemba 3D Solver',
-            style: TextStyle(color: Colors.white70, fontSize: 12),
+            tr('Computer Vision & Kociemba 3D Solver'),
+            style: TextStyle(color: context.ink70, fontSize: 12),
           ),
         ],
       ),
     );
   }
 
-  Widget _buildSectionHeader(String title) {
+  Widget _buildSectionHeader(BuildContext context, String title) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 8, 20, 4),
       child: Text(
         title,
-        style: const TextStyle(
-          color: Colors.white38,
+        style: TextStyle(
+          color: context.ink38,
           fontSize: 10,
           fontWeight: FontWeight.bold,
-          letterSpacing: 1.2,
+          letterSpacing: Translations.spacing(1.2),
         ),
       ),
     );
   }
 
-  Widget _buildTile({
+  Widget _buildTile(BuildContext context, {
     required IconData icon,
     required Color color,
     required String title,
@@ -168,8 +177,8 @@ class AppDrawer extends StatelessWidget {
         ),
         child: Icon(icon, color: color, size: 20),
       ),
-      title: Text(title, style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w600)),
-      subtitle: Text(subtitle, style: const TextStyle(color: Colors.white38, fontSize: 11)),
+      title: Text(title, style: TextStyle(color: context.ink, fontSize: 14, fontWeight: FontWeight.w600)),
+      subtitle: Text(subtitle, style: TextStyle(color: context.ink38, fontSize: 11)),
       onTap: onTap,
     );
   }

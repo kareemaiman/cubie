@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../core/theme/app_theme.dart';
 import '../../domain/models/cube_color.dart';
+import '../../core/i18n/translations.dart';
 
 /// Presentation banner widget displaying orientation instructions and adjacent center references for the target scanning face.
 class ScannerPromptBanner extends StatelessWidget {
@@ -32,11 +33,11 @@ class ScannerPromptBanner extends StatelessWidget {
   }) : super(key: key);
 
   String get _instruction {
-    final name = targetColor.name.toUpperCase();
+    final name = tr(targetColor.name.toUpperCase());
     final up = targetColor == CubeColor.white || targetColor == CubeColor.yellow
-        ? topCenterColor.name.toUpperCase()
-        : 'WHITE';
-    return 'Show the $name center, with $up on top';
+        ? tr(topCenterColor.name.toUpperCase())
+        : tr('WHITE');
+    return tr('Show the {color} center, with {up} on top', {'color': name, 'up': up});
   }
 
   static Color _inkOn(CubeColor color) =>
@@ -49,7 +50,7 @@ class ScannerPromptBanner extends StatelessWidget {
       margin: const EdgeInsets.fromLTRB(12, 0, 12, 0),
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: AppTheme.surface,
+        color: context.surface,
         borderRadius: BorderRadius.circular(20),
       ),
       child: Column(
@@ -65,7 +66,7 @@ class ScannerPromptBanner extends StatelessWidget {
                       decoration: BoxDecoration(
                         color: scannedColors.contains(face) || face == targetColor
                             ? Color(face.hexValue).withValues(alpha: face == targetColor ? 1 : 0.55)
-                            : AppTheme.outline,
+                            : context.outline,
                         borderRadius: BorderRadius.circular(3),
                       ),
                     ),
@@ -92,11 +93,14 @@ class ScannerPromptBanner extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      '${targetColor.name.toUpperCase()} FACE · ${directionLabel.toUpperCase()}',
-                      style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w800),
+                      tr('{color} FACE · {direction}', {
+                        'color': tr(targetColor.name.toUpperCase()),
+                        'direction': Translations.isArabic ? tr(directionLabel.toLowerCase()) : directionLabel.toUpperCase(),
+                      }),
+                      style: TextStyle(color: context.ink, fontSize: 15, fontWeight: FontWeight.w800),
                     ),
                     const SizedBox(height: 2),
-                    Text(_instruction, style: const TextStyle(color: Colors.white70, fontSize: 12.5)),
+                    Text(_instruction, style: TextStyle(color: context.ink70, fontSize: 12.5)),
                   ],
                 ),
               ),
@@ -106,10 +110,10 @@ class ScannerPromptBanner extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              _buildNeighbour('Top', adjacents[0]),
-              _buildNeighbour('Right', adjacents[1]),
-              _buildNeighbour('Bottom', adjacents[2]),
-              _buildNeighbour('Left', adjacents[3]),
+              _buildNeighbour(context, tr('Top'), adjacents[0]),
+              _buildNeighbour(context, tr('Right'), adjacents[1]),
+              _buildNeighbour(context, tr('Bottom'), adjacents[2]),
+              _buildNeighbour(context, tr('Left'), adjacents[3]),
             ],
           ),
         ],
@@ -117,7 +121,7 @@ class ScannerPromptBanner extends StatelessWidget {
     );
   }
 
-  Widget _buildNeighbour(String label, CubeColor centerColor) {
+  Widget _buildNeighbour(BuildContext context, String label, CubeColor centerColor) {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -130,7 +134,7 @@ class ScannerPromptBanner extends StatelessWidget {
           ),
         ),
         const SizedBox(width: 5),
-        Text(label, style: const TextStyle(color: Colors.white60, fontSize: 11.5)),
+        Text(label, style: TextStyle(color: context.ink60, fontSize: 11.5)),
       ],
     );
   }

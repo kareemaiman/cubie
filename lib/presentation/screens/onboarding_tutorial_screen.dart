@@ -3,6 +3,7 @@ import '../../core/utils/logger.dart';
 import '../widgets/onboarding_slide_widget.dart';
 import 'onboarding_slide_data.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/i18n/translations.dart';
 
 /// Full Interactive Onboarding Tutorial Screen.
 /// Guides new users through scanning, face orientation, manual sticker editing, and the 3D move player.
@@ -67,35 +68,35 @@ class _OnboardingTutorialScreenState extends State<OnboardingTutorialScreen> {
     final currentSlide = _slides[_currentPage];
 
     return Scaffold(
-      backgroundColor: AppTheme.background,
+      backgroundColor: context.bg,
       appBar: AppBar(
         elevation: 0,
         leading: _currentPage > 0
             ? IconButton(
-                icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20, color: Colors.white70),
+                icon: Icon(Icons.arrow_back_ios_new_rounded, size: 20, color: context.ink70),
                 onPressed: _previousPage,
-                tooltip: "Previous Step",
+                tooltip: tr("Previous Step"),
               )
             : (Navigator.of(context).canPop()
                 ? IconButton(
-                    icon: const Icon(Icons.close_rounded, color: Colors.white70),
+                    icon: Icon(Icons.close_rounded, color: context.ink70),
                     onPressed: _finishTutorial,
-                    tooltip: "Close",
+                    tooltip: tr("Close"),
                   )
                 : null),
         title: Text(
-          "Guide ${_currentPage + 1} of ${_slides.length}",
-          style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: Colors.white70),
+          tr('Guide {n} of {total}', {'n': _currentPage + 1, 'total': _slides.length}),
+          style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: context.ink70),
         ),
         actions: [
           TextButton(
             onPressed: _finishTutorial,
-            child: const Text(
-              "SKIP",
+            child: Text(
+              tr("SKIP"),
               style: TextStyle(
-                color: AppTheme.accent,
+                color: context.accent,
                 fontWeight: FontWeight.bold,
-                letterSpacing: 0.8,
+                letterSpacing: Translations.spacing(0.8),
               ),
             ),
           ),
@@ -130,8 +131,8 @@ class _OnboardingTutorialScreenState extends State<OnboardingTutorialScreen> {
   Widget _buildBottomNavigationPanel(bool isLastPage, OnboardingSlideData currentSlide) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
-      decoration: const BoxDecoration(
-        color: AppTheme.surface,
+      decoration: BoxDecoration(
+        color: context.surface,
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
       child: Column(
@@ -147,21 +148,21 @@ class _OnboardingTutorialScreenState extends State<OnboardingTutorialScreen> {
               if (_currentPage > 0) ...[
                 OutlinedButton(
                   style: OutlinedButton.styleFrom(
-                    foregroundColor: Colors.white70,
-                    side: const BorderSide(color: Colors.white24),
+                    foregroundColor: context.ink70,
+                    side: BorderSide(color: context.ink24),
                     padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                   ),
                   onPressed: _previousPage,
-                  child: const Text("Back"),
+                  child: Text(tr("Back")),
                 ),
                 const SizedBox(width: 12),
               ],
               Expanded(
                 child: ElevatedButton(
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: isLastPage ? AppTheme.accent : currentSlide.accentColor,
-                    foregroundColor: Colors.black,
+                    backgroundColor: isLastPage ? context.accent : context.accent,
+                    foregroundColor: context.onAccent,
                     padding: const EdgeInsets.symmetric(vertical: 14),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                     elevation: 4,
@@ -171,11 +172,11 @@ class _OnboardingTutorialScreenState extends State<OnboardingTutorialScreen> {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Text(
-                        isLastPage ? "START SOLVING" : "NEXT STEP",
-                        style: const TextStyle(
+                        isLastPage ? tr("START SOLVING") : tr("NEXT STEP"),
+                        style: TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.w800,
-                          letterSpacing: 0.5,
+                          letterSpacing: Translations.spacing(0.5),
                         ),
                       ),
                       const SizedBox(width: 8),
@@ -203,7 +204,7 @@ class _OnboardingTutorialScreenState extends State<OnboardingTutorialScreen> {
       height: 7,
       width: isActive ? 24 : 7,
       decoration: BoxDecoration(
-        color: isActive ? AppTheme.accent : Colors.white24,
+        color: isActive ? context.accent : context.ink24,
         borderRadius: BorderRadius.circular(4),
       ),
     );

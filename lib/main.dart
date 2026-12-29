@@ -1,9 +1,14 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:provider/provider.dart';
-import 'core/config/app_config.dart';
+import 'app_data.dart';
 import 'core/theme/app_theme.dart';
+import 'core/i18n/translations.dart';
 import 'core/utils/logger.dart';
+import 'data/database/language_preference.dart';
+import 'data/database/theme_preference.dart';
 import 'presentation/widgets/first_run_gate.dart';
 import 'presentation/state/scanner_provider.dart';
 
@@ -31,7 +36,10 @@ void main() async {
     return true;
   };
 
-  await AppConfig.initialize();
+  await loadAppData(rootBundle.loadString);
+  await ThemePreference.load();
+  await Translations.load();
+  await LanguagePreference.load();
   AppLogger.info('App initialized successfully');
   runApp(const RubiksSolverApp());
 }
@@ -46,11 +54,23 @@ class RubiksSolverApp extends StatelessWidget {
       providers: [
         ChangeNotifierProvider(create: (_) => ScannerProvider()),
       ],
-      child: MaterialApp(
-        title: "Cubie",
-        debugShowCheckedModeBanner: false,
-        theme: AppTheme.dark,
-        home: const FirstRunGate(),
+      child: ListenableBuilder(
+        listenable: Listenable.merge([ThemePreference.mode, LanguagePreference.locale]),
+        builder: (context, _) => MaterialApp(
+          title: "Cubie",
+          debugShowCheckedModeBanner: false,
+          theme: AppTheme.light,
+          darkTheme: AppTheme.dark,
+          themeMode: ThemePreference.mode.value,
+          locale: LanguagePreference.locale.value,
+          supportedLocales: Translations.supported,
+          localizationsDelegates: GlobalMaterialLocalizations.delegates,
+          builder: (context, child) {
+            Translations.isArabic = Localizations.localeOf(context).languageCode == 'ar';
+            return child!;
+          },
+          home: const FirstRunGate(),
+        ),
       ),
     );
   }
